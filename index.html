@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unearthed</title>
+<meta name="claude:search" content="Unearthed is a retro pixel-art rare-answer trivia game based on Mary Shelley's Frankenstein. Players get seven prompts with 25 seconds each, and each answer becomes a tag that sinks into the ground to its rarity line, digging deeper past soil, roots, graves and a buried lab down to the frozen Arctic. A pixel night forest with a burned cottage sits on top, and quotes from the novel are hidden as Easter eggs at each layer. It plays like a Pointless or Krillion style daily trivia game, made for an English class project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@1&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e8ecf5;--dim:#8f9bb8;--pink:#ff4f8b;--cyan:#54e1f0;--navy:#0f1630;--edge:#2c3a66;--spark:#9dff5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b1020;color:var(--ink);font:15px/1.5 "Space Mono",ui-monospace,monospace;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.35))}
+button{font:inherit;cursor:pointer;color:inherit}
+.px{clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px),0 4px,2px 4px,2px 2px,4px 2px)}
+.panel{background:rgba(15,22,48,.93);border:2px solid var(--edge)}
+.pbtn{font:700 15px Silkscreen,monospace;letter-spacing:.18em;min-height:52px;padding:0 20px;background:var(--navy);border:3px solid var(--pink);text-transform:uppercase}
+.pbtn.cy{border-color:var(--cyan)}
+.pbtn.sm{font-size:11px;min-height:40px;border-width:2px;border-color:var(--edge);color:var(--dim);letter-spacing:.12em;padding:0 12px}
+.lbl{font:400 11px Silkscreen,monospace;letter-spacing:.2em;text-transform:uppercase}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#world{position:fixed;inset:0;overflow:hidden}
+#cam{position:absolute;left:0;right:0;top:0;transition:transform 2s cubic-bezier(.45,0,.25,1);will-change:transform}
+#sky{position:relative;overflow:hidden}
+#sky svg{position:absolute;inset:0;width:100%;height:100%;display:block;shape-rendering:crispEdges}
+#under{position:relative}
+#things{position:absolute;left:0;right:0;top:0}
+.bolt{animation:bolt 6s infinite}
+@keyframes bolt{0%,90%,94%,100%{opacity:0}91%,93%{opacity:1}}
+.ember{animation:ember 1.6s infinite steps(3) alternate}
+@keyframes ember{from{opacity:.35}to{opacity:1}}
+.smoke{animation:smoke 3s infinite steps(6)}
+@keyframes smoke{from{transform:translateY(0);opacity:.6}to{transform:translateY(-10px);opacity:0}}
+.hot{cursor:pointer}
+.spr{position:absolute;image-rendering:pixelated;shape-rendering:crispEdges}
+.tick{position:absolute;right:10px;width:8px;border-top:2px solid rgba(255,255,255,.22)}
+.tick.big{width:14px}
+.tick span{position:absolute;right:18px;top:-9px;font:400 10px Silkscreen,monospace;color:rgba(255,255,255,.4)}
+.zone{position:absolute;left:14px;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap}
+.egm{position:absolute;left:7%;width:38px;height:38px;margin-top:-19px;display:grid;place-items:center;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.18)}
+.egm svg{width:22px;height:22px;fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.egm.lit{border-color:var(--spark);box-shadow:0 0 16px rgba(157,255,92,.5)}
+.egm.lit svg{stroke:var(--spark)}
+.tl{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.22);transition:border-color .4s}
+.tl span{position:absolute;right:30px;top:-20px;font:700 11px Silkscreen,monospace;letter-spacing:.12em;color:var(--c);opacity:.85}
+.tl.hit{border-top-color:var(--c)}
+.relic{position:absolute;background:none;border:0;padding:8px;cursor:pointer;animation:glint 2.4s steps(4) infinite;z-index:1}
+@keyframes glint{0%,60%,100%{filter:none}30%{filter:drop-shadow(0 0 7px rgba(255,240,180,.95))}}
+.relic.got{animation:none;opacity:.5}
+.relic::after{content:"";position:absolute;right:2px;top:2px;width:4px;height:4px;background:#fff6c8;box-shadow:-4px 4px 0 #fff6c8,4px 4px 0 #fff6c8,0 8px 0 #fff6c8;opacity:0;animation:tw 2.4s steps(2) infinite}
+.relic.got::after{display:none}
+@keyframes tw{30%{opacity:1}50%{opacity:0}}
+.mcard p{font-size:14px;margin:0 0 4px;color:#cfd6e8}
+
+#prompt.gone{opacity:0;transform:translateY(-24px);pointer-events:none}
+#verdict{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;z-index:6}
+#verdict b{display:block;font:700 clamp(40px,12vw,72px)/1 Silkscreen,monospace;color:var(--c);text-shadow:-3px 0 rgba(84,225,240,.55),3px 0 rgba(255,79,139,.55),0 0 26px var(--c);animation:vpop .5s steps(5)}
+#verdict span{display:inline-block;margin-top:10px;font:700 13px Silkscreen,monospace;letter-spacing:.16em;padding:6px 12px;background:rgba(10,14,30,.85);border:2px solid var(--c)}
+@keyframes vpop{from{transform:scale(2.2);opacity:0}}
+#flash{position:fixed;inset:0;z-index:40;pointer-events:none;background:#eaffdc;opacity:0}
+#flash.go{animation:flash 1s steps(10)}
+@keyframes flash{0%{opacity:0}10%{opacity:.9}20%{opacity:.1}30%{opacity:.7}50%{opacity:0}60%{opacity:.25}100%{opacity:0}}
+#bigbolt{position:fixed;left:50%;top:0;height:62vh;width:auto;transform:translateX(-50%);z-index:41;pointer-events:none;opacity:0;shape-rendering:crispEdges}
+#bigbolt.go{animation:flash 1s steps(10)}
+.quake{animation:quake .6s steps(6)}
+@keyframes quake{25%{transform:translate(-8px,4px)}50%{transform:translate(7px,-5px)}75%{transform:translate(-5px,3px)}}
+#sndBtn{position:fixed;top:74px;right:10px;width:40px;height:34px;padding:0;font:700 10px Silkscreen,monospace;background:var(--navy);border:2px solid var(--edge);color:var(--dim)}
+#prompt{top:118px}
+.rc{display:grid;gap:6px;margin-top:18px;text-align:left}
+.rc li{list-style:none;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.rc .qq{grid-column:1/-1;font-size:12px;color:var(--dim)}
+.rc .aa{font-weight:700}
+.rc .tt{font:700 10px Silkscreen,monospace;letter-spacing:.1em;color:var(--c)}
+.rc .ch{grid-column:1/-1;font-size:12px;color:var(--cyan)}
+.prs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.prs .pbtn{font-size:11px;letter-spacing:.08em;min-height:44px;padding:0 8px;border-width:2px}
+#ending{position:fixed;inset:0;z-index:35;background:#04060d;display:flex;flex-direction:column}
+#ending svg{flex:1;width:100%;min-height:0;shape-rendering:crispEdges}
+.endText{padding:18px 20px 28px;text-align:center;background:linear-gradient(transparent,#04060d 30%);margin-top:-80px;position:relative}
+.endText q{font:italic clamp(20px,4.5vw,28px)/1.4 "IM Fell English",serif;display:block;max-width:640px;margin:0 auto;min-height:2.8em}
+.endText small{display:block;color:var(--dim);margin:8px 0 16px;font-size:12px;opacity:0;transition:opacity 1s}
+.endText .pbtn{opacity:0;transition:opacity 1s}
+.endText.done small,.endText.done .pbtn{opacity:1}
+#raft{transform-box:fill-box;transform-origin:center;animation:drift 11s ease-in forwards}
+@keyframes drift{0%{transform:translate(0,0) scale(1);opacity:1}85%{opacity:.6}100%{transform:translate(70px,-16px) scale(.25);opacity:0}}
+.bob{animation:bob 1.6s steps(4) infinite}
+@keyframes bob{50%{transform:translateY(1px)}}
+.wv{animation:wv 3s steps(6) infinite}
+@keyframes wv{to{transform:translateX(-12px)}}
+.aur{animation:aur 4s steps(8) infinite alternate}
+@keyframes aur{from{opacity:.08}to{opacity:.32}}
+#toast{position:fixed;top:66px;left:12px;right:12px;max-width:440px;margin:0 auto;z-index:25;display:flex;gap:12px;align-items:flex-start;padding:12px 10px 14px 14px;border-color:var(--spark);box-shadow:0 0 24px rgba(157,255,92,.18);animation:tin .35s steps(4)}
+#toast.out{animation:tout .3s steps(3) forwards}
+@keyframes tin{from{transform:translateY(-30px);opacity:0}}
+@keyframes tout{to{transform:translateY(-30px);opacity:0}}
+#toast .ic{flex:none;width:40px;display:grid;place-items:center;padding-top:4px}
+#toast .ic svg{max-width:40px;height:auto;stroke:var(--spark);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#toast .ic > svg[viewBox="0 0 24 24"]{width:32px;height:32px}
+#toast .tx{flex:1}
+#toast .lbl{font-size:9px;color:var(--spark)}
+#toast h4{font:700 13px/1.3 Silkscreen,monospace;letter-spacing:.06em;margin:2px 0 4px}
+#toast q{font:italic 16px/1.35 "IM Fell English",serif;display:block}
+#toast p{font-size:13px;line-height:1.45;margin:0;color:#cfd6e8}
+#toast small{display:block;font-size:11px;color:var(--dim);margin-top:4px}
+#tClose{flex:none;width:36px;height:36px;margin:-4px -2px 0 0;background:none;border:0;font:700 22px "Space Mono",monospace;color:var(--dim)}
+.tbar{position:absolute;left:0;bottom:0;height:3px;background:var(--spark);animation:tbar linear forwards}
+@keyframes tbar{from{width:100%}to{width:0}}
+#lamp{position:absolute;left:50%;width:28px;margin:-44px 0 0 -14px;transition:top 2s cubic-bezier(.45,0,.25,1);filter:drop-shadow(0 0 10px rgba(255,179,71,.8));animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(6deg)}}
+.tag{position:absolute;left:50%;transform:translateX(-50%) rotate(-7deg);font:700 19px "Space Mono",monospace;text-transform:uppercase;white-space:nowrap;padding:10px 18px;background:#141c38;border:3px solid var(--c);color:var(--ink);box-shadow:0 0 22px -6px var(--c);transition:top 2s cubic-bezier(.45,0,.25,1);z-index:2}
+.tag em{font-style:normal;color:var(--c);margin-left:8px;font-size:14px}
+.tag small{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);font:700 11px Silkscreen,monospace;letter-spacing:.12em;color:var(--c);white-space:nowrap;opacity:0;transition:opacity .4s}
+.tag.done small{opacity:1}
+.tag.old{opacity:.55;box-shadow:none;z-index:1}
+.dust{position:absolute;width:5px;height:5px;background:var(--c,#a07850);animation:rise 1.3s steps(8) forwards}
+@keyframes rise{to{transform:translate(var(--dx),-70px);opacity:0}}
+</style>
+<div id="world"><div id="cam">
+  <div id="sky"></div>
+  <div id="under"></div>
+  <div id="things"></div>
+</div></div>
+
+<style>
+.ov{position:fixed;inset:0;pointer-events:none;z-index:3}
+.ov > *{pointer-events:auto}
+#homeUI{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:9vh 16px 22px}
+.brand{pointer-events:none!important}
+.brand h1{font:700 clamp(44px,13vw,84px)/1 Silkscreen,monospace;margin:0;color:#ff8db4;text-shadow:-3px 0 var(--cyan),3px 0 rgba(255,79,139,.7),0 0 24px rgba(255,79,139,.35);letter-spacing:.04em}
+.brand .sub{font:400 16px Silkscreen,monospace;letter-spacing:.45em;color:var(--cyan);margin:12px 0 10px;text-shadow:0 0 10px rgba(84,225,240,.5)}
+.brand p{margin:0;color:#b7c3e0;font-size:13px;max-width:320px;margin-inline:auto}
+.homeFoot{width:100%;max-width:440px;display:grid;gap:12px;padding:18px 0 0;background:linear-gradient(transparent,rgba(10,7,4,.0))}
+.eggBox{display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;border-color:var(--cyan);border-width:3px;position:relative;margin-top:10px;cursor:pointer;width:100%}
+.eggBox .tagline{position:absolute;top:-11px;left:12px;font:700 10px Silkscreen,monospace;letter-spacing:.14em;background:var(--navy);border:2px solid var(--cyan);color:var(--cyan);padding:1px 8px}
+.eggBox b{font:700 16px Silkscreen,monospace;letter-spacing:.14em;flex:1}
+.eggBox i{font-style:normal;font-size:12px;color:var(--dim)}
+.eggBox svg{width:26px;height:26px;fill:none;stroke:var(--spark);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.small{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.small .lbl{color:var(--dim);align-self:center}
+</style>
+<div id="homeUI" class="ov">
+  <div class="brand">
+    <h1>UNEARTHED</h1>
+    <div class="sub">THE DAILY DIG</div>
+    <p>7 prompts · 25 seconds each · rarer answers dig deeper</p>
+  </div>
+  <div class="homeFoot">
+    <button class="panel px eggBox" id="eggBtn"><span class="tagline">FRANKENSTEIN · 1818</span><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v10H3zM9 21v-6h6v6"/></svg><b>EGGS &amp; RELICS</b><i id="eggCount">0 of 9 found</i></button>
+    <button class="pbtn px" id="startBtn">▼ START DIGGING ▼</button>
+    <div class="small"><span class="lbl" id="bestLbl">BEST · 0m</span><button class="pbtn sm px" id="howBtn">HOW TO PLAY</button></div>
+  </div>
+</div>
+
+<style>
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hb{padding:6px 12px;min-width:86px}
+.hb .lbl{font-size:9px;color:var(--dim);display:block}
+.hb b{font:700 22px "Space Mono",monospace;font-variant-numeric:tabular-nums;display:block;line-height:1.2}
+#dVal{color:var(--cyan)}#sVal{color:var(--pink);text-align:right}
+.mid{text-align:center;padding-top:4px}
+#squares{display:flex;gap:3px;justify-content:center}
+#squares i{width:16px;height:16px;background:#0f1630;border:2px solid var(--edge)}
+#squares i.now{border-color:var(--pink);background:#3a1430}
+#squares i.on{background:var(--pink);border-color:var(--pink)}
+.mid .lbl{font-size:9px;color:var(--dim);display:block;margin-top:4px}
+#prompt{position:fixed;top:84px;left:14px;right:14px;max-width:520px;margin:0 auto;padding:16px 18px 12px;transition:transform .6s,opacity .6s;transform-origin:top center}
+#prompt.up{transform:translateY(-6px) scale(.88);opacity:.82}
+#prompt .lbl{color:var(--pink)}
+#q{font:700 clamp(21px,5.6vw,27px)/1.35 "Space Mono",monospace;margin:8px 0 10px}
+#prompt .foot{font-size:11px;color:var(--dim);letter-spacing:.08em}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px 18px;background:linear-gradient(transparent,rgba(5,6,12,.75) 35%)}
+#dock > div{max-width:520px;margin:0 auto}
+#msg{min-height:22px;font-size:13px;color:var(--pink);margin-bottom:6px;text-shadow:0 1px 4px #000}
+.inrow{display:flex;gap:10px;align-items:center}
+#clock{width:50px;height:50px;position:relative;flex:none}
+#clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+#clock span{position:absolute;inset:0;display:grid;place-items:center;font:700 16px "Space Mono",monospace;color:var(--cyan)}
+#clock.low span{color:var(--pink)}
+#ans{flex:1;height:52px;font:700 16px "Space Mono",monospace;padding:0 14px;background:#0b1126;color:var(--ink);border:3px solid var(--cyan)}
+#ans::placeholder{color:#5b6a8e;font-weight:400}
+#digBtn{height:52px;min-height:0;padding:0 18px;background:var(--pink);border:0;color:#fff}
+.shake{animation:shake .35s steps(4)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#count,#after{text-align:center}
+#count .pill{display:inline-block;padding:10px 18px;font-size:13px;color:var(--dim)}
+#after .rare{font-size:13px;color:var(--dim);margin-bottom:10px;text-shadow:0 1px 4px #000}
+#after .rare b{color:var(--ink)}
+#after .pbtn{width:100%}
+</style>
+<div id="playUI" class="ov hide">
+  <div id="hud">
+    <div class="hb panel px"><span class="lbl">DEPTH</span><b id="dVal">0m</b></div>
+    <div class="mid"><div id="squares"></div><span class="lbl" id="pLbl">PROMPT 1 OF 7</span></div>
+    <div class="hb panel px" style="text-align:right"><span class="lbl">SCORE</span><b id="sVal">0</b></div>
+  </div>
+  <button id="sndBtn" class="px" aria-label="Sound on or off">SND</button>
+  <div id="verdict"></div>
+  <div id="prompt" class="panel px"><span class="lbl" id="pLbl2">PROMPT 1 OF 7</span><h2 id="q"></h2><div class="foot">▼ rarer answers dig deeper ▼</div></div>
+  <div id="dock"><div>
+    <div id="count"><span class="panel px pill" id="countTxt">digging · the clock starts in 3</span></div>
+    <div id="askBox" class="hide">
+      <div id="msg"></div>
+      <form class="inrow" id="form" autocomplete="off">
+        <div id="clock"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="#0b1126" stroke="#22305a" stroke-width="4"/><circle id="ring" cx="22" cy="22" r="18" fill="none" stroke="#54e1f0" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg><span id="sec">25</span></div>
+        <input id="ans" class="px" placeholder="type one answer…" aria-label="Your answer" autocapitalize="off" spellcheck="false" maxlength="40">
+        <button class="pbtn px" id="digBtn">DIG</button>
+      </form>
+    </div>
+    <div id="after" class="hide"></div>
+  </div></div>
+</div>
+
+<style>
+#endUI{overflow:auto;background:rgba(5,6,12,.62)}
+#endUI main{max-width:520px;margin:0 auto;padding:40px 16px 60px}
+.endCard{padding:22px 18px;text-align:center}
+.endCard .lbl{color:var(--pink)}
+.nums{display:flex;justify-content:center;gap:34px;margin:14px 0 4px}
+.nums b{display:block;font:700 40px "Space Mono",monospace;font-variant-numeric:tabular-nums}
+.nums .lbl{font-size:9px;color:var(--dim)}
+#eD{color:var(--cyan)}#eS{color:var(--pink)}
+#eLayer{color:var(--dim);font-size:13px}
+.sq{display:flex;gap:6px;justify-content:center;margin:18px 0 6px}
+.sq i{width:30px;height:30px;background:var(--c);border:2px solid rgba(0,0,0,.4)}
+.btns{display:grid;gap:10px;margin-top:18px}
+.eggs{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.eggs li{display:flex;gap:12px;padding:12px 14px;text-align:left}
+.eggs li.lock{opacity:.55}
+.eggs svg{width:26px;height:26px;flex:none;stroke:var(--spark);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eggs li.lock svg{stroke:var(--dim)}
+.eggs b{display:block;font:700 12px Silkscreen,monospace;letter-spacing:.1em}
+.eggs q{font:italic 17px/1.4 "IM Fell English",serif;display:block;margin:2px 0}
+.eggs small{color:var(--dim);font-size:12px}
+#modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,4,10,.72)}
+.mcard{max-width:420px;width:100%;max-height:88vh;overflow:auto;text-align:center;padding:24px 20px;border-color:var(--spark);border-width:3px;animation:pop .4s steps(5)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.mcard > svg{width:46px;height:46px;stroke:var(--spark);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mcard .lbl{color:var(--spark);display:block;margin-top:8px}
+.mcard h3{font:700 18px Silkscreen,monospace;letter-spacing:.08em;margin:8px 0 12px}
+.mcard q{font:italic 21px/1.4 "IM Fell English",serif;display:block}
+.mcard small{display:block;color:var(--dim);margin:12px 0 18px;font-size:12px}
+.mcard ol{text-align:left;padding-left:20px;margin:0 0 12px;font-size:14px}
+.mcard .pbtn{width:100%}
+.tiers{display:grid;gap:4px;margin:6px 0 14px;text-align:left}
+.tiers div{display:flex;justify-content:space-between;font:700 11px Silkscreen,monospace;letter-spacing:.1em;color:var(--c);border-bottom:1px dashed rgba(255,255,255,.12);padding:4px 0}
+</style>
+<div id="endUI" class="ov hide"><main>
+  <div class="endCard panel px">
+    <span class="lbl">DIG COMPLETE</span>
+    <div class="nums"><div><span class="lbl">DEPTH</span><b id="eD">0m</b></div><div><span class="lbl">SCORE</span><b id="eS">0</b></div></div>
+    <div id="eLayer"></div>
+    <div class="sq" id="eSq"></div>
+    <div class="btns"><button class="pbtn px" id="again">▼ DIG AGAIN ▼</button><button class="pbtn cy px" id="homeBtn">▲ BACK TO THE SURFACE ▲</button></div>
+  </div>
+  <ul class="rc" id="receipts"></ul>
+  <ul class="eggs" id="eggList"></ul>
+</main></div>
+<div id="flash"></div>
+<svg id="bigbolt" viewBox="0 0 24 60"><g fill="#f2ffe8"><rect x="12" y="0" width="3" height="10"/><rect x="9" y="10" width="3" height="10"/><rect x="12" y="20" width="6" height="3"/><rect x="14" y="23" width="3" height="12"/><rect x="10" y="35" width="4" height="3"/><rect x="8" y="38" width="3" height="12"/><rect x="5" y="50" width="3" height="10"/></g><g fill="#9dff5c" opacity=".6"><rect x="15" y="0" width="1" height="10"/><rect x="12" y="10" width="1" height="10"/><rect x="17" y="23" width="1" height="12"/><rect x="11" y="38" width="1" height="12"/></g></svg>
+<div id="ending" class="hide"></div>
+<div id="toast" class="panel px hide" role="status"></div>
+<div id="modal" class="hide" role="dialog" aria-modal="true"><div class="mcard panel px" id="mcard"></div></div>
+
+<script>
+{
+const T=[
+ {n:'Surface',p:10,c:'#7a838e'},{n:'Topsoil',p:25,c:'#a87c55'},{n:'Roots',p:40,c:'#cfa461'},
+ {n:'Bones',p:60,c:'#ebe2cb'},{n:'Fossil',p:80,c:'#6fd6c6'},{n:'Unearthed',p:100,c:'#9dff5c'}];
+const L=[
+ {d:0,n:'Forest floor',bg:'#0c1410'},{d:500,n:'Topsoil',bg:'#1c130b'},{d:1500,n:'Roots',bg:'#21150b'},
+ {d:2500,n:'Graveyard',bg:'#191513'},{d:3500,n:'Buried laboratory',bg:'#0e1912'},{d:4500,n:'Bedrock',bg:'#13141a'},
+ {d:5500,n:'Ice caves',bg:'#0a1a26'},{d:6500,n:'Frozen sea',bg:'#06121e'}];
+const MAX=7000;
+const I={
+ page:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>',
+ flower:'<circle cx="12" cy="9" r="2"/><path d="M12 5a2 2 0 1 1 0-.1M16 9a2 2 0 1 1 .1 0M12 13a2 2 0 1 1 0 .1M8 9a2 2 0 1 1-.1 0M12 11v10M12 17c-2-2-4-2-5-1"/>',
+ bone:'<path d="M8 16l8-8"/><circle cx="6.5" cy="15.5" r="2"/><circle cx="8.5" cy="17.5" r="2"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/>',
+ vial:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>',
+ stone:'<path d="M4 16l3-8 6-3 6 5 1 7-8 3z"/><path d="M10 9l2 5 4 1"/>',
+ ice:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+ wave:'<path d="M2 10c3-3 5-3 8 0s5 3 8 0 4-2 4-2M2 16c3-3 5-3 8 0s5 3 8 0 4-2 4-2"/>',
+ house:'<path d="M3 11l9-7 9 7v10H3zM9 21v-6h6v6"/><path d="M8 4c0-2 2-2 2-4"/>',
+ moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'};
+const E=[
+ {id:'e1',at:500,i:'page',t:'A torn page',q:'Nothing is so painful to the human mind as a great and sudden change.',s:'Victor, Chapter 9'},
+ {id:'e2',at:1500,i:'flower',t:'A crushed wildflower',q:'I was benevolent and good; misery made me a fiend.',s:'The Creature, Chapter 10'},
+ {id:'e3',at:2500,i:'bone',t:'A bone from the charnel-house',q:'It was on a dreary night of November that I beheld the accomplishment of my toils.',s:'Victor, Chapter 5'},
+ {id:'e4',at:3500,i:'vial',t:'A cracked glass vial',q:'Learn from me, if not by my precepts, at least by my example, how dangerous is the acquirement of knowledge.',s:'Victor, Chapter 4'},
+ {id:'e5',at:4500,i:'stone',t:'A scorched stone',q:'Beware; for I am fearless, and therefore powerful.',s:'The Creature, Chapter 20'},
+ {id:'e6',at:5500,i:'ice',t:'A frozen footprint',q:'You are my creator, but I am your master; obey!',s:'The Creature, Chapter 20'},
+ {id:'e7',at:6500,i:'wave',t:"The last of Walton's letters",q:'I am surrounded by mountains of ice which admit of no escape and threaten every moment to crush my vessel.',s:'Walton, final letters'},
+ {id:'h1',hid:1,i:'house',t:'The workshop',q:'In a solitary chamber, or rather cell, at the top of the house, and separated from all the other apartments by a gallery and staircase, I kept my workshop of filthy creation.',s:'Victor, Chapter 4'},
+ {id:'h2',hid:1,i:'moon',t:'The fallen angel',q:'I ought to be thy Adam, but I am rather the fallen angel.',s:'The Creature, Chapter 10'}];
+
+const P=[
+ {q:'Name a character in Frankenstein.',a:[
+  [0,'Victor Frankenstein','victor|victor frankenstein|frankenstein|doctor frankenstein'],
+  [0,'The Creature','creature|monster|frankensteins monster|the monster|daemon|demon|wretch|fiend'],
+  [1,'Elizabeth Lavenza','elizabeth|elizabeth lavenza|lavenza'],
+  [2,'Henry Clerval','henry|clerval|henry clerval'],[2,'Robert Walton','walton|robert walton|robert|captain walton'],[2,'William','william|william frankenstein'],
+  [3,'Justine Moritz','justine|justine moritz'],[3,'Alphonse Frankenstein','alphonse|alphonse frankenstein|victors father'],
+  [4,'Felix De Lacey','felix'],[4,'Safie','safie'],[4,'Agatha De Lacey','agatha'],[4,'Old De Lacey','de lacey|delacey|lacey|blind man|old man'],[4,'Caroline Beaufort','caroline|caroline beaufort|victors mother'],[4,'Ernest Frankenstein','ernest'],
+  [5,'M. Waldman','waldman'],[5,'M. Krempe','krempe'],[5,'Mr. Kirwin','kirwin'],[5,'Margaret Saville','margaret|saville|margaret saville'],[5,'Beaufort (Caroline\'s father)','beaufort']]},
+ {q:'Name a place in the novel.',a:[
+  [0,'Geneva','geneva'],[0,'Switzerland','switzerland'],
+  [1,'Ingolstadt','ingolstadt'],[1,'The Arctic','arctic|north pole|the north'],
+  [2,'The Alps','alps|mountains'],[2,'Mont Blanc','mont blanc|montblanc'],[2,'England','england'],[2,'Germany','germany'],
+  [3,'Scotland','scotland'],[3,'Ireland','ireland'],[3,'London','london'],[3,'Chamonix','chamonix|chamounix'],[3,'Lake Geneva','lake geneva|lake'],
+  [4,'The Orkney Islands','orkney|orkneys|orkney islands'],[4,'Montanvert','montanvert|montenvers'],[4,'Sea of Ice','sea of ice|mer de glace|glacier'],[4,'Oxford','oxford'],[4,'Belrive','belrive'],
+  [5,'Evian','evian'],[5,'Perth','perth'],[5,'Matlock','matlock'],[5,'Archangel','archangel'],[5,'St. Petersburg','st petersburg|petersburg|saint petersburg'],[5,'The Rhine','rhine|rhine river'],[5,'Cumberland','cumberland']]},
+ {q:'Name something Victor studies or reads about.',a:[
+  [0,'Science','science'],[0,'Chemistry','chemistry'],
+  [1,'Alchemy','alchemy'],[1,'Electricity','electricity|lightning'],
+  [2,'Natural philosophy','natural philosophy|philosophy'],[2,'Anatomy','anatomy|dead bodies|corpses|bodies'],[2,'Life and death','life|death|life and death|reanimation'],
+  [3,'Cornelius Agrippa','agrippa|cornelius agrippa'],[3,'Galvanism','galvanism'],[3,'Mathematics','math|maths|mathematics'],
+  [4,'Paracelsus','paracelsus'],[4,'Albertus Magnus','albertus magnus|magnus|albertus'],
+  [5,'Oriental languages','languages|oriental languages|persian|arabic|sanskrit'],[5,'Physiology and decay','physiology|decay|decomposition']]},
+ {q:'Name a book the Creature learns from.',a:[
+  [0,'Paradise Lost','paradise lost|paradise|milton'],
+  [2,"Victor's journal",'journal|victors journal|notes|papers|victors notes|diary|lab notes'],
+  [3,"Plutarch's Lives",'plutarch|plutarchs lives|lives'],
+  [4,'The Sorrows of Young Werther','werther|sorrows of young werther|young werther|sorrows of werther|goethe'],
+  [5,'Ruins of Empires','ruins of empires|ruins|volney']]},
+ {q:'Name someone who dies in the story.',a:[
+  [0,'William','william'],[0,'Elizabeth','elizabeth'],
+  [1,'Justine','justine'],[1,'Henry Clerval','henry|clerval|henry clerval'],
+  [2,'Victor','victor|frankenstein|victor frankenstein'],
+  [3,'Alphonse (Victor\'s father)','alphonse|father|victors father'],
+  [4,'Caroline (Victor\'s mother)','caroline|mother|victors mother'],[4,'The Creature','creature|monster'],
+  [5,'Beaufort','beaufort']]},
+ {q:'Name something the Creature discovers or learns on his own.',a:[
+  [0,'Fire','fire'],[0,'Language','language|talking|speaking|speech|words|english|how to talk|how to speak'],
+  [1,'Reading','reading|read|books|how to read'],[1,'Pain and cold','pain|cold|burn|burning'],
+  [2,'His reflection','reflection|his reflection|pool|water|his face|ugliness|hes ugly'],
+  [3,'Cooking','cooking|cook|roasting|food'],[3,'Music','music|guitar'],
+  [4,'Human history','history|human history|empires'],[4,'Money and property','money|wealth|property|rich|poor'],
+  [5,'The moon','moon|moonlight'],[5,'Birdsong','birds|birdsong|bird song|singing birds']]},
+ {q:'Name a theme of Frankenstein.',a:[
+  [0,'Revenge','revenge|vengeance'],[0,'Isolation','isolation|loneliness|alone|lonely'],
+  [1,'Ambition','ambition'],[1,'Knowledge','knowledge|dangerous knowledge'],
+  [2,'Playing God','playing god|god|creation'],[2,'Family','family'],[2,'Nature','nature'],
+  [3,'Responsibility','responsibility'],[3,'Prejudice','prejudice|appearance|judging|looks'],[3,'Guilt','guilt'],
+  [4,'Nature vs. nurture','nurture|nature vs nurture|nature versus nurture'],[4,'Parenthood','parenthood|parenting|abandonment'],[4,'Justice','justice|injustice'],
+  [5,'The sublime','sublime'],[5,'Romanticism','romanticism|romantic'],[5,'Secrecy','secrecy|secrets']]}];
+const ZONES=['— the dig begins','— the light is gone','— roots grip the dark','— something was buried here','— glass crunches underfoot','— solid rock','— the air turns to ice','— the frozen sea'];
+L.forEach((l,i)=>l.bg=['#2a1c12','#24180f','#20150c','#1c1715','#11201a','#17181f','#0f2334','#091b2d'][i]);
+const SP={
+ stone:["..aaaa..",".abbbba.","abbbbcba","abbbbbba",".abbbba.","..aaaa.."],
+ worm:["..bb....bb","bb..b..b..","....bb...."],
+ root:["..b..","..b..",".b...",".b..b","..bb.","..b..","...b.","...b.","..b..",".b...",".b...","b...."],
+ bone:[".bb....bb.","bbbbbbbbbb","bbbbbbbbbb",".bb....bb."],
+ skull:["..bbbb..",".bbbbbb.","bbbbbbbb","baabbaab","baabbaab","bbbbbbbb",".bbabab.","..bbbb.."],
+ coffin:["..aaaa..",".abbbba.","abbcbbba","abcccbba","abbcbbba",".abbbba.",".abbbba.","..abba..","..aaaa.."],
+ vial:["..aa..","..bb..","..bb..",".bbbb.","bbccbb","bccccb","bccccb",".bbbb."],
+ gear:["..b.b..",".bbbbb.","bbb.bbb",".b...b.","bbb.bbb",".bbbbb.","..b.b.."],
+ crystal:["..c..",".cbc.",".cbb.","cbbbb","bbbbb",".bbb.",".bbb.","..b.."],
+ fish:["..bbbb...",".bbbbbb.b","babbbbbbb",".bbbbbb.b","..bbbb..."],
+ lamp:["..aaa..",".a...a.","aaaaaaa","abfffba","abfyfba","abfyfba","abfffba","aaaaaaa","..aaa.."]};
+const sprite=(k,pal,sc)=>{const rows=SP[k],w=rows[0].length,h=rows.length;let r='';rows.forEach((row,y)=>{let x=0;while(x<w){const ch=row[x];if(ch==='.'){x++;continue}let e=x;while(e<w&&row[e]===ch)e++;r+='<rect x="'+x+'" y="'+y+'" width="'+(e-x)+'" height="1" fill="'+pal[ch]+'"/>';x=e}});return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w*sc+'" height="'+h*sc+'" shape-rendering="crispEdges" style="stroke:none">'+r+'</svg>'};
+const soil={a:'#140c07',b:'#4d3524',c:'#6e4c31'};
+const DECOR=[
+ [['stone',soil],['worm',{b:'#b07a6a'}],['root',{b:'#5a3f27'}]],
+ [['stone',soil],['worm',{b:'#a87264'}],['root',{b:'#5e4128'}]],
+ [['root',{b:'#6e4a2a'}],['root',{b:'#7a5530'}],['stone',soil]],
+ [['bone',{b:'#d8ceb4'}],['skull',{a:'#1c1715',b:'#d8ceb4'}],['coffin',{a:'#120c08',b:'#4a3020',c:'#b8ae96'}],['stone',{a:'#120f0e',b:'#3c3532',c:'#554c47'}]],
+ [['vial',{a:'#9fb7b0',b:'#7f9a95',c:'#7dff5a'}],['gear',{b:'#5f7069'}],['stone',{a:'#0a140f',b:'#2a3a32',c:'#3c5246'}]],
+ [['stone',{a:'#0c0d12',b:'#3a3c48',c:'#565968'}],['crystal',{b:'#6e64b8',c:'#a99ff0'}]],
+ [['crystal',{b:'#7cc6e8',c:'#dff6ff'}],['stone',{a:'#0a1a28',b:'#3d6680',c:'#6b9bb8'}]],
+ [['fish',{a:'#081420',b:'#4d8fbe'}],['crystal',{b:'#7cc6e8',c:'#dff6ff'}]]];
+
+Object.assign(SP,{
+ brain:["..aaaaaa..",".a......a.",".agppppga.",".appqpppa.",".apppqppa.",".agppppga.",".agggggga.","..aaaaaa.."],
+ hand:[".b.b.b..",".b.b.b..",".b.b.b.b",".bbbbb.b",".bbbbbbb",".bbbbbb.","..bbbbb.","..bbbb..","..cccc.."],
+ eye:["..aaaa..",".abbbba.","abbccbba",".abbbba.","..aaaa.."],
+ grave:["..aaaa..",".abbbba.","abbbbbba","abbcbbba","abcccbba","abbcbbba","abbbbbba","abbbbbba","aaaaaaaa"],
+ locket:["..aa..",".a..a.","..aa..",".bbbb.","bbccbb","bbccbb",".bbbb."],
+ basket:["..aaaaaa..",".a......a.","abbbbbbbba","abcbcbcbca","acbcbcbcba","abcbcbcbca",".bbbbbbbb."],
+ stump:[".a.a..a.a.",".aaa.aaaa.",".bbbbbbbb.",".bcbbbbcb.",".bbbcbbbb.",".bbbbbcbb.","bbbbbbbbbb","b.b....b.b"],
+ notes:["aaaaaa..","abbbbaa.","acccbbaa","abbbbbba","acccccba","abbbbbba","acccccba","aaaaaaaa"],
+ sled:["..bbbbbbbbb.","..bcbcbcbcb.","..b.b...b.b.","aaaaaaaaaaa.","a..........."]});
+const RL=[
+ {id:'r1',rel:300,x:70,sp:['stump',{a:'#1a1410',b:'#7a5530',c:'#4a321c'}],t:'The blasted oak',d:'When Victor was fifteen, he watched lightning blow apart an old oak tree by his house. That storm is what first got him obsessed with electricity.',s:'Chapter 2'},
+ {id:'r2',rel:1150,x:16,sp:['locket',{a:'#c9a86a',b:'#e0b84a',c:'#f0d8c0'}],t:"Caroline's portrait",d:'A tiny portrait of Victor’s mother. William was wearing it when he was killed, and the Creature planted it on Justine, which got her blamed for the murder.',s:'Chapters 7–8'},
+ {id:'r3',rel:2650,x:70,sp:['grave',{a:'#4a4a52',b:'#8a8a96',c:'#3a3a42'}],t:"William's grave",d:'Victor’s little brother, and the Creature’s first victim. His death is what brings Victor back home to Geneva.',s:'Chapter 7'},
+ {id:'r4',rel:2900,x:15,sp:['hand',{b:'#9fae8a',c:'#3a2a2a'}],t:'A hand from the charnel-house',q:'I collected bones from charnel-houses.',s:'Victor, Chapter 4'},
+ {id:'r5',rel:3250,x:72,sp:['grave',{a:'#33333c',b:'#6e6e7c',c:'#2a2a32'}],t:"Victor's grave (empty)",d:'Nice try. Victor never got a grave. He died on Walton’s ship, stuck in the Arctic ice, and never made it home.',s:'Walton’s final letters'},
+ {id:'r6',rel:3750,x:17,sp:['brain',{a:'#a9c7c0',g:'#3fae6a',p:'#e89aaa',q:'#b8687a'}],t:'A brain in a jar?',d:'Fake! The book never shows Victor using a brain in a jar. Shelley keeps the lab work vague on purpose. The jar brain comes from the movies.',s:'Not in the book'},
+ {id:'r7',rel:4050,x:70,sp:['eye',{a:'#c0b090',b:'#f2eee2',c:'#d8b830'}],t:'A dull yellow eye',q:'I saw the dull yellow eye of the creature open.',s:'Victor, Chapter 5'},
+ {id:'r8',rel:4300,x:16,sp:['notes',{a:'#6a6050',b:'#e8dfc4',c:'#8a7a60'}],t:"Victor's lab journal",d:'The Creature found these papers in the pocket of the clothes he took from Victor’s lab. Reading them, he learned exactly how he was made.',s:'Chapter 15'},
+ {id:'r9',rel:5850,x:70,sp:['sled',{a:'#c0c8d0',b:'#7a5a34',c:'#5a3e22'}],t:"Victor's dog sled",d:'Victor chased the Creature across the frozen Arctic by dog sled. Walton’s crew found him half-frozen on a sheet of ice.',s:'Walton’s letters'},
+ {id:'r10',rel:6750,x:17,sp:['basket',{a:'#8a6a3a',b:'#a07840',c:'#6a4a26'}],t:'A basket of remains',d:'Victor tore apart the half-finished female creature, packed her remains in a basket with stones, and sank it in the sea off the Orkney Islands.',s:'Chapter 20'}];
+E.push(...RL);
+const more=[
+ [2,[[1,'Biology','biology|life science'],[1,'Medicine','medicine'],[2,'Physics','physics'],[2,'Magic and the occult','magic|occult|sorcery|witchcraft']]],
+ [1,[[4,'Paris','paris'],[5,'Plainpalais','plainpalais'],[5,'Rotterdam','rotterdam|holland']]],
+ [5,[[0,'Fire','warmth|heat'],[1,'Rejection','rejection|hatred|hate|fear|being hated|people fear him|people hate him'],[2,'Emotions','emotions|feelings|love|sadness|sorrow|kindness|compassion|empathy|happiness|joy|grief|loneliness'],[3,'Good and evil','good and evil|morality|virtue|vice|right and wrong|evil'],[3,'Who he is','identity|who he is|himself|his origin|where he came from|how he was made'],[4,'Family','family|families|parents|siblings']]],
+ [6,[[1,'Science','science|technology'],[1,'Obsession','obsession'],[2,'Death','death|mortality'],[2,'Love','love'],[3,'Monstrosity','monstrosity|what makes a monster']]],
+ [0,[[0,'Victor Frankenstein','vic']]]];
+for(const [i,arr] of more)P[i].a.push(...arr);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fm=n=>Math.round(n).toLocaleString('en-US')+'m';
+const layerAt=d=>L.filter(l=>d>=l.d).pop();
+const ic=(e,s)=>e.sp?sprite(e.sp[0],e.sp[1],s):icon(e.i);
+const icon=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';
+const norm=s=>(' '+s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’]/g,'').replace(/[^a-z ]/g,' ')+' ').replace(/ (the|a|an|mr|m|dr|professor|captain) /g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+const stem=w=>{if(w.length<4)return w;w=w.replace(/ies$/,'y').replace(/(ch|sh|x|z|ss)es$/,'$1').replace(/([^s])s$/,'$1');if(w.length>5)w=w.replace(/ing$/,'');return w};
+const tol=l=>l>=8?2:l>=5?1:0;
+function kind(x,a){
+ if(x===a||lev(x,a)<=tol(a.length))return 0;
+ const xw=x.split(' '),aw=a.split(' '),xs=xw.map(stem).join(' '),as=aw.map(stem).join(' ');
+ if(xs===as||lev(xs,as)<=tol(as.length))return 1;
+ if(xw.length<=aw.length&&xw.every((w,i)=>aw[i]===w||(w.length>=3&&aw[i].startsWith(w))))return 2;
+ if(aw.length===1&&a.length>=4&&xw.some(w=>stem(w)===stem(a)||(w.length>=4&&lev(w,a)<=tol(a.length))))return 3;
+ if(x.length>=5&&a.includes(x))return 4;
+ return 9}
+function match(input,pr){
+ const x=norm(input);if(!x)return null;let best=null;
+ for(const [t,label,al] of pr.a)for(const a of al.split('|').map(norm)){
+  const k=kind(x,a);if(k>8)continue;
+  if(!best||k<best.k||(k===best.k&&t<best.t))best={t,label,k}}
+ return best}
+
+let found=new Set(),best=0;
+try{found=new Set(JSON.parse(localStorage.getItem('unearthed-eggs')||'[]'));best=+localStorage.getItem('unearthed-best')||0}catch(e){}
+const save=()=>{try{localStorage.setItem('unearthed-eggs',JSON.stringify([...found]));localStorage.setItem('unearthed-best',best)}catch(e){}};
+
+/* ---------- pixel sky ---------- */
+function skySVG(){
+ let r='',seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const R=(x,y,w,h,c,ex)=>{r+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"'+(ex||'')+'/>'};
+ [[0,'#111833'],[36,'#151f3f'],[66,'#1b294d'],[94,'#22345c'],[118,'#2b426c'],[138,'#365280']].forEach((b,i,a)=>R(0,b[0],240,(a[i+1]?a[i+1][0]:165)-b[0],b[1]));
+ for(let i=0;i<55;i++)R(Math.floor(rnd()*240),Math.floor(rnd()*100),1,1,'#d6def5',' opacity="'+(.3+rnd()*.7).toFixed(2)+'"');
+ r+='<g id="moon" class="hot"><title>The moon…</title>';
+ for(let dy=-15;dy<=15;dy++){const h=Math.floor(Math.sqrt(225-dy*dy));R(150-h,88+dy,2*h+1,1,'#e8e2c4',' opacity=".07"')}
+ for(let dy=-8;dy<=8;dy++){const h=Math.floor(Math.sqrt(72-dy*dy));R(150-h,88+dy,2*h+1,1,'#efe9cf')}
+ R(145,84,3,2,'#d4cdae');R(152,90,2,2,'#d4cdae');R(148,92,2,1,'#d4cdae');r+='</g>';
+ const cloud=(x,y,w)=>{R(x+4,y,w-10,1,'#7385ad');R(x+2,y+1,w-4,2,'#6577a0');R(x,y+3,w,2,'#55668f');R(x+3,y+5,w-5,1,'#44557d')};
+ cloud(14,54,28);cloud(118,26,22);cloud(176,64,24);cloud(64,92,20);cloud(150,104,18);
+ r+='<g class="bolt">';[[60,0],[61,4],[59,8],[60,12],[62,16],[63,20],[61,24],[60,28],[62,32]].forEach(p=>R(p[0],p[1],2,4,'#dfffc8'));r+='</g>';
+ for(let x=0;x<240;x++){const h=Math.round(28+11*Math.sin(x/17)+7*Math.sin(x/7+1)+6*Math.sin(x/29+2));R(x,150-h,1,15+h,'#1a2643');if(h>38)R(x,150-h,1,2,'#3e5278')}
+ const pine=(cx,base,h,c)=>{const th=Math.max(3,Math.floor(h/3));for(let i=0;i<h;i++){const k=Math.floor(i/th),j=i%th,w=1+2*Math.min(Math.floor((j+k*1.5)*.8),8);R(cx-(w-1)/2,base-h+i,w,1,c)}R(cx,base,1,2,'#0b0f19')};
+ for(let x=2;x<240;x+=6+Math.floor(rnd()*4))pine(x,158+Math.floor(rnd()*4),9+Math.floor(rnd()*7),'#131d33');
+ r+='<g id="cottage" class="hot"><title>The tower…</title>';
+ R(100,162,38,3,'#ffb347',' opacity=".18"');
+ R(106,150,26,15,'#353034');R(109,120,20,30,'#3d373b');R(108,116,22,5,'#2c272b');
+ R(108,111,4,5,'#3d373b');R(114,111,4,5,'#3d373b');R(126,113,4,3,'#3d373b');R(124,115,2,1,'#3d373b');
+ R(119,101,1,10,'#9a9aa8');R(118,101,3,1,'#9a9aa8');
+ [[111,126],[121,131],[113,138],[124,142],[110,146],[118,155],[126,158],[108,158]].forEach(p=>R(p[0],p[1],3,1,'#2a2528'));
+ [[125,121],[124,122],[123,123],[123,124],[122,125]].forEach(p=>R(p[0],p[1],1,1,'#1a1618'));
+ R(115,123,8,1,'#2a2528');R(116,122,6,1,'#2a2528');
+ R(116,124,6,8,'#ffb347',' class="ember"');R(119,124,1,8,'#2a2528');R(116,128,6,1,'#2a2528');
+ R(117,124,4,1,'#9dff5c',' class="bolt"');
+ R(113,136,2,5,'#141113');R(124,138,2,5,'#141113');
+ R(116,154,6,11,'#120f11');R(117,153,4,1,'#120f11');
+ [[106,150],[107,151],[106,153],[107,156],[106,158],[109,146],[109,143],[110,140],[130,152],[131,155],[130,158],[129,148]].forEach(p=>R(p[0],p[1],1,2,'#2f5a3a'));
+ r+='</g>';
+ [[70,28],[84,22],[152,24],[166,30],[18,26],[38,20],[200,28],[226,24],[96,16],[142,14]].forEach(p=>pine(p[0],165,p[1],'#0a1120'));
+ R(0,165,240,2,'#2c4a34');R(0,167,240,33,'#2a1c12');
+ for(let i=0;i<70;i++)R(Math.floor(rnd()*240),168+Math.floor(rnd()*32),1+Math.floor(rnd()*2),1,rnd()<.5?'#3a2819':'#1e140c');
+ return '<svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMax slice"><g transform="translate(0 -35)">'+r+'</g><rect x="0" y="160" width="240" height="40" fill="#2a1c12"/></svg>'}
+$('sky').innerHTML=skySVG();
+
+/* ---------- world ---------- */
+const K=1.1;let VH,G0;const buried=[];
+const yAt=d=>G0+d*K;
+function build(){
+ VH=innerHeight;const s=Math.max(innerWidth/240,VH/200);G0=Math.round(VH-70*s);
+ $('sky').style.height=VH+'px';const UH=Math.ceil(yAt(MAX+900)-VH);$('under').style.height=UH+'px';
+ let st=[];L.forEach((l,i)=>{const a=Math.max(0,yAt(l.d)-VH),b=Math.max(0,yAt(L[i+1]?L[i+1].d:MAX+900)-VH);st.push(l.bg+' '+a+'px',l.bg+' '+(b-6)+'px','rgba(0,0,0,.6) '+(b-6)+'px','rgba(0,0,0,.6) '+b+'px')});
+ $('under').style.background='radial-gradient(rgba(0,0,0,.22) 1px,transparent 1.6px) 0 0/10px 12px,radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px) 5px 6px/14px 10px,linear-gradient('+st.join(',')+')';
+ let h='',seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ L.forEach((l,li)=>{
+  const span=(L[li+1]?L[li+1].d:MAX+800)-l.d,n=Math.round(span/1000*15);
+  for(let j=0;j<n;j++){let x=rnd()*88+3;if(x>38&&x<62)x+=x<50?-22:22;const [k,pal]=DECOR[li][Math.floor(rnd()*DECOR[li].length)];
+   h+='<div class="spr" style="left:'+x.toFixed(1)+'%;top:'+Math.round(yAt(l.d+rnd()*span))+'px;opacity:'+(.55+rnd()*.4).toFixed(2)+'">'+sprite(k,pal,3+Math.floor(rnd()*2))+'</div>'}
+  h+='<div class="zone" style="top:'+Math.round(yAt(l.d)+(li?10:40))+'px">'+ZONES[li]+'</div>'});
+ for(let d=50;d<=MAX+500;d+=50)h+='<div class="tick'+(d%100?'':' big')+'" style="top:'+yAt(d)+'px">'+(d%100?'':'<span>-'+d+'m</span>')+'</div>';
+ E.filter(e=>e.at).forEach(e=>h+='<div class="egm px'+(found.has(e.id)?' lit':'')+'" id="m-'+e.id+'" style="top:'+yAt(e.at)+'px">'+icon(e.i)+'</div>');
+ RL.forEach(e=>h+='<button class="relic'+(found.has(e.id)?' got':'')+'" id="b-'+e.id+'" data-id="'+e.id+'" aria-label="Dig something up" style="left:'+e.x+'%;top:'+(yAt(e.rel)-20)+'px">'+sprite(e.sp[0],e.sp[1],6)+'</button>');
+ h+='<div id="tiers"></div><div id="tags"></div><div id="lamp">'+sprite('lamp',{a:'#c9a86a',b:'#6b5a3c',f:'#ffb347',y:'#fff2a8'},4)+'</div>';
+ $('things').innerHTML=h;
+ $('tags').innerHTML=buried.map(b=>'<div class="tag old px" style="--c:'+b.c+';top:'+yAt(b.d)+'px">'+b.html+'</div>').join('')}
+
+let endingShown=false,receipts=[],mode='home',order,qi,score=0,depth=0,results=[],timerEnd,raf,queue=[],locked=true,shown=0;
+function cam(d,dur){
+ const y=mode==='home'?0:yAt(d)-.6*VH;
+ $('cam').style.transitionDuration=(dur||2)+'s';$('cam').style.transform='translateY('+(-y)+'px)';
+ const lp=$('lamp');lp.style.transitionDuration=(dur||2)+'s';lp.style.top=yAt(d)+'px';lp.style.display=mode==='home'?'none':''}
+function hud(){$('dVal').textContent=fm(shown);$('sVal').textContent=score}
+function countUp(to,dur){const from=shown,t0=performance.now();const st=n=>{const k=Math.min((n-t0)/dur,1),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;shown=from+(to-from)*e;hud();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function ui(id){for(const s of ['homeUI','playUI','endUI'])$(s).classList.toggle('hide',s!==id)}
+
+const REF={'Geneva':'Chapter 1','Switzerland':'Chapter 1','Ingolstadt':'Chapter 3','The Arctic':'Walton’s letters','The Alps':'Chapters 9–10','Mont Blanc':'Chapter 9','England':'Chapter 19','Germany':'Chapter 3','Scotland':'Chapter 19','Ireland':'Chapter 21','London':'Chapter 19','Chamonix':'Chapter 9','Lake Geneva':'Chapter 22','The Orkney Islands':'Chapters 19–20','Montanvert':'Chapter 10','Sea of Ice':'Chapter 10','Oxford':'Chapter 19','Evian':'Chapter 23','Perth':'Chapter 19','Matlock':'Chapter 19','Cumberland':'Chapter 19','Archangel':'Walton’s letters','St. Petersburg':'Walton’s letters','The Rhine':'Chapter 18','Plainpalais':'Chapter 7','Paris':'Chapter 21',
+ 'Victor Frankenstein':'Chapter 1','The Creature':'Chapter 5','Elizabeth Lavenza':'Chapter 1','Henry Clerval':'Chapter 2','Robert Walton':'Walton’s letters','William':'Chapter 7','Justine Moritz':'Chapter 6','Alphonse Frankenstein':'Chapter 1','Felix De Lacey':'Chapter 12','Safie':'Chapter 13','Agatha De Lacey':'Chapter 12','Old De Lacey':'Chapter 12','Caroline Beaufort':'Chapter 1','Ernest Frankenstein':'Chapter 6','M. Waldman':'Chapter 3','M. Krempe':'Chapter 3','Mr. Kirwin':'Chapter 21','Margaret Saville':'Walton’s letters',"Beaufort (Caroline's father)":'Chapter 1',
+ 'Elizabeth':'Chapter 23','Justine':'Chapter 8','Victor':'Walton’s letters','Alphonse (Victor\'s father)':'Chapter 23','Caroline (Victor\'s mother)':'Chapter 3','Beaufort':'Chapter 1',
+ 'Cornelius Agrippa':'Chapter 2','Paracelsus':'Chapter 2','Albertus Magnus':'Chapter 2','Natural philosophy':'Chapters 2–3','Chemistry':'Chapter 3','Galvanism':'Chapter 2','Electricity':'Chapter 2','Anatomy':'Chapter 4','Physiology and decay':'Chapter 4','Oriental languages':'Chapter 6','Alchemy':'Chapter 2',
+ 'Paradise Lost':'Chapter 15',"Victor's journal":'Chapter 15',"Plutarch's Lives":'Chapter 15','The Sorrows of Young Werther':'Chapter 15','Ruins of Empires':'Chapter 13',
+ 'Fire':'Chapter 11','Language':'Chapters 12–13','Reading':'Chapter 13','Pain and cold':'Chapter 11','His reflection':'Chapter 12','Cooking':'Chapter 11','Music':'Chapter 12','Human history':'Chapter 13','Money and property':'Chapter 13','The moon':'Chapter 11','Birdsong':'Chapter 11','Rejection':'Chapters 11–16','Emotions':'Chapters 12–15','Good and evil':'Chapters 13–15','Who he is':'Chapter 15','Family':'Chapter 13'};
+const DIG=[30,80,150,300,550,1000],DUR=[.9,1.1,1.4,1.9,2.5,3.4];
+const VERD=['SURFACE','TOPSOIL','ROOTS','BONES','FOSSIL!','UNEARTHED!!'];
+let AC=null,muted=false;
+function ac(){if(muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function noise(dur,freq,vol,type){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;const g=a.createGain();g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+function tone(fr,dur,when,type,vol){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=fr;const t0=a.currentTime+(when||0);g.gain.setValueAtTime(vol||.06,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur)}
+const sfx={
+ thunder(){noise(.18,4000,.5);setTimeout(()=>noise(2.6,320,.9),140)},
+ crunch(){noise(.07,700+Math.random()*500,.18,'bandpass')},
+ chime(){[660,880,1320,1760].forEach((f,i)=>tone(f,.28,i*.08,'square',.05))},
+ nope(){tone(150,.16,0,'square',.07);tone(110,.2,.12,'square',.06)},
+ land(t){tone(196+t*70,.18,0,'triangle',.14);tone(294+t*70,.22,.1,'triangle',.1)},
+ tick(){tone(880,.04,0,'square',.025)},
+ wind(){noise(9,260,.35)}};
+function strike(big){
+ const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+ if(big){const b=$('bigbolt');b.classList.remove('go');void b.getBoundingClientRect();b.classList.add('go');sfx.thunder()}
+ const w=$('world');w.classList.remove('quake');void w.offsetWidth;w.classList.add('quake')}
+function verdict(m,pts){
+ const c=m?T[m.t].c:'#6b7390';
+ $('verdict').style.setProperty('--c',c);
+ $('verdict').innerHTML='<b>'+(m?VERD[m.t]:'NO DIG')+'</b><span class="px">'+(m?'+'+DIG[m.t]+'M · '+layerAt(depth).n.toUpperCase():'THE SOIL STAYS STILL')+'</span>'}
+function presenter(){
+ const jumps=L.slice(1).map(l=>'<button class="pbtn cy px" data-j="'+l.d+'">'+l.n.toUpperCase()+' · '+fm(l.d)+'</button>').join('');
+ $('mcard').innerHTML='<h3>PRESENTER MODE</h3><small style="margin:0 0 6px">Jump anywhere, fill in a rare answer, or play the ending.</small><div class="prs">'+jumps+'<button class="pbtn px" data-a="fill">FILL RAREST ANSWER</button><button class="pbtn px" data-a="end" style="border-color:var(--spark)">SECRET ENDING</button></div><button class="pbtn sm px" id="mOk" style="width:100%">CLOSE</button>';
+ $('modal').classList.remove('hide');$('mOk').onclick=()=>$('modal').classList.add('hide');
+ $('mcard').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{$('modal').classList.add('hide');jump(+b.dataset.j)});
+ $('mcard').querySelector('[data-a="fill"]').onclick=()=>{$('modal').classList.add('hide');if(mode!=='play'||locked)return;const pr=P[order[qi]],top=[...pr.a].sort((a,b)=>b[0]-a[0])[0];$('ans').value=top[2].split('|')[0];$('ans').focus()};
+ $('mcard').querySelector('[data-a="end"]').onclick=()=>{$('modal').classList.add('hide');ending(()=>{})}}
+function jump(d){
+ if(mode!=='play'){start();setTimeout(()=>jump(d),3400);return}
+ depth=d;shown=d;hud();cam(d,2.4);
+ if(!locked){$('tiers').innerHTML=T.map((t,i)=>'<div class="tl" id="tl'+i+'" style="--c:'+t.c+';top:'+yAt(depth+DIG[i])+'px"><span>'+t.n.toUpperCase()+' · '+t.p+'</span></div>').join('')}}
+let tapN=0,tapT=0;
+function secretTap(){const n=performance.now();tapN=n-tapT<700?tapN+1:1;tapT=n;if(tapN>=3){tapN=0;presenter()}}
+function ending(after){
+ sfx.wind();[392,349,330,262].forEach((f,i)=>tone(f,1.1,1+i*1.1,'triangle',.05));
+ let r='',seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const Q=(x,y,w,h,c,ex)=>{r+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"'+(ex||'')+'/>'};
+ [[0,'#03050b'],[30,'#050914'],[55,'#08101f'],[75,'#0c1730']].forEach((b,i,a)=>Q(0,b[0],240,(a[i+1]?a[i+1][0]:92)-b[0],b[1]));
+ for(let i=0;i<70;i++)Q(Math.floor(rnd()*240),Math.floor(rnd()*80),1,1,'#dfe6ff',' opacity="'+(.3+rnd()*.7).toFixed(2)+'"');
+ for(let x=0;x<240;x+=2){const h=10+Math.round(8*Math.sin(x/14)+6*Math.sin(x/5));Q(x,22+Math.round(6*Math.sin(x/20)),2,h,x%6?'#5dff9a':'#54e1f0',' class="aur" style="animation-delay:'+(x%40)/10+'s"')}
+ Q(0,92,240,68,'#08121f');Q(0,92,240,3,'#1b3350');Q(0,100,240,6,'#0a1626');
+ for(let i=0;i<40;i++){const y=96+Math.floor(rnd()*60);Q(Math.floor(rnd()*240),y,3+Math.floor(rnd()*5),1,'#2a4a6a',' class="wv"')}
+ Q(14,84,36,6,'#0a0d14');Q(10,90,44,3,'#0a0d14');Q(24,58,1,26,'#0a0d14');Q(38,62,1,22,'#0a0d14');Q(18,64,12,1,'#0a0d14');Q(32,68,10,1,'#0a0d14');
+ Q(0,93,70,4,'#cfe6f4');Q(4,97,56,3,'#9cc0d6');Q(150,120,40,5,'#cfe6f4');Q(154,125,30,2,'#9cc0d6');Q(196,104,24,3,'#cfe6f4');Q(60,135,30,4,'#cfe6f4');Q(64,139,22,2,'#9cc0d6');
+ r+='<g id="raft"><g class="bob">';
+ Q(112,100,22,3,'#5a3e22');Q(114,103,18,1,'#3a2614');Q(110,99,26,1,'#cfe6f4');
+ Q(121,80,4,20,'#05070c');Q(120,76,6,5,'#05070c');Q(119,77,1,8,'#05070c');Q(126,77,1,8,'#05070c');Q(118,84,3,8,'#05070c');Q(125,84,3,8,'#05070c');Q(122,72,2,4,'#05070c');
+ r+='</g></g>';
+ $('ending').innerHTML='<svg viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice">'+r+'</svg><div class="endText" id="eTxt"><q id="eQ"></q><small>Walton’s final letter · the last line of the novel</small><button class="pbtn px" id="eBtn">▼ SEE YOUR DIG ▼</button></div>';
+ strike(false);$('ending').classList.remove('hide');
+ const line='He was soon borne away by the waves and lost in darkness and distance.';let i=0;
+ const iv=setInterval(()=>{i++;$('eQ').textContent=line.slice(0,i);if(i%3===0)sfx.tick();if(i>=line.length){clearInterval(iv);$('eTxt').classList.add('done')}},70);
+ $('eBtn').onclick=()=>{clearInterval(iv);$('ending').classList.add('hide');after()}}
+function homeMeta(){$('eggCount').textContent=found.size+' of '+E.length+' found';$('bestLbl').textContent='BEST · '+fm(best)}
+build();cam(0,.01);homeMeta();
+addEventListener('resize',()=>{const w=innerWidth;build();cam(depth,.01)});
+
+function squares(){$('squares').innerHTML=order.map((_,i)=>'<i class="'+(i<qi?'on':i===qi?'now':'')+'"></i>').join('');$('pLbl').textContent=$('pLbl2').textContent='PROMPT '+(qi+1)+' OF '+order.length}
+function start(){
+ order=[...P.keys()].sort(()=>Math.random()-.5).slice(0,7);qi=0;score=0;depth=0;shown=0;results=[];receipts=[];ac();$('verdict').innerHTML='';buried.length=0;build();
+ mode='play';ui('playUI');hud();squares();$('q').textContent=P[order[0]].q;$('prompt').classList.remove('up');
+ $('askBox').classList.add('hide');$('after').classList.add('hide');$('count').classList.remove('hide');
+ cam(0,2.4);let n=3;$('countTxt').textContent='digging · the clock starts in '+n;
+ const iv=setInterval(()=>{n--;if(n>0)$('countTxt').textContent='digging · the clock starts in '+n;else{clearInterval(iv);$('count').classList.add('hide');ask()}},900)}
+function ask(){
+ const pr=P[order[qi]];locked=false;squares();$('q').textContent=pr.q;$('prompt').classList.remove('up','gone');$('verdict').innerHTML='';
+ $('tiers').innerHTML=T.map((t,i)=>'<div class="tl" id="tl'+i+'" style="--c:'+t.c+';top:'+yAt(depth+DIG[i])+'px"><span>'+t.n.toUpperCase()+' · '+t.p+'</span></div>').join('');
+ $('after').classList.add('hide');$('askBox').classList.remove('hide');$('msg').textContent='';
+ $('ans').value='';$('ans').focus({preventScroll:true});$('clock').classList.remove('low');
+ timerEnd=performance.now()+25000;cancelAnimationFrame(raf);tick()}
+function tick(){
+ const left=Math.max(0,timerEnd-performance.now());
+ $('ring').setAttribute('stroke-dashoffset',(113.1*(1-left/25000)).toFixed(1));$('sec').textContent=Math.ceil(left/1000);
+ if(left<6000){$('clock').classList.add('low');$('ring').setAttribute('stroke','#ff4f8b')}else $('ring').setAttribute('stroke','#54e1f0');
+ if(left<=0){attempt(true);return}
+ raf=requestAnimationFrame(tick)}
+function attempt(timeout){
+ if(locked)return;
+ const pr=P[order[qi]],raw=$('ans').value.trim(),m=match(raw,pr);
+ if(!m&&!timeout){
+  if(!raw)return;
+  $('msg').textContent='“'+raw+'”: nothing buried there. try again';sfx.nope();
+  $('ans').classList.remove('shake');void $('ans').offsetWidth;$('ans').classList.add('shake');$('ans').select();return}
+ finish(m,raw)}
+function finish(m,raw){
+ locked=true;cancelAnimationFrame(raf);
+ const pr=P[order[qi]],pts=m?T[m.t].p:0,from=depth;score+=pts;depth=Math.min(depth+(m?DIG[m.t]:0),MAX);const dur=m?DUR[m.t]:.6;results.push(m?m.t:-1);receipts.push({q:pr.q,raw,m});
+ $('askBox').classList.add('hide');$('ans').blur();$('prompt').classList.add('gone');
+ const c=m?T[m.t].c:'#6b7390',text=m?m.label:'time’s up';
+ const html='“'+esc(text)+'” <em>▼</em><small>'+(m?T[m.t].n.toUpperCase()+' · +'+DIG[m.t]+'M':'THE SOIL STAYS STILL')+'</small>';
+ const tag=document.createElement('div');tag.className='tag px';tag.style.setProperty('--c',c);tag.style.top=yAt(from)+'px';tag.innerHTML=html;
+ $('tags').appendChild(tag);
+ tag.style.transitionDuration=dur+'s';setTimeout(()=>{tag.style.top=yAt(depth)+'px';cam(depth,dur);countUp(depth,dur*1000)},350);
+ if(pts){const t0=performance.now();const iv=setInterval(()=>{const k=Math.min((performance.now()-t0)/(dur*1000),1);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+  const d=document.createElement('div');d.className='dust';d.style.setProperty('--c',layerAt(from+(depth-from)*e).bg==='#0f2334'||layerAt(from+(depth-from)*e).bg==='#091b2d'?'#bfe8ff':'#8a6a4a');
+  d.style.setProperty('--dx',((Math.random()-.5)*60).toFixed(0)+'px');d.style.left='calc(50% + '+((Math.random()-.5)*120).toFixed(0)+'px)';d.style.top=(yAt(from+(depth-from)*e)-10)+'px';
+  $('tags').appendChild(d);setTimeout(()=>d.remove(),1400);if(Math.random()<.45)sfx.crunch();if(k>=1)clearInterval(iv)},90)}
+ setTimeout(()=>{
+  tag.classList.add('done');if(m){const tl=$('tl'+m.t);if(tl)tl.classList.add('hit')}verdict(m,pts);if(m){sfx.land(m.t);if(m.t>=5)strike(true);else if(m.t===4)strike(false)}else sfx.nope();
+  buried.push({d:depth,c,html});
+  const rare=[...pr.a].sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>'<b>'+esc(a[1])+'</b>').join(' · ');
+  $('after').innerHTML='<div class="rare">rarest buried: '+rare+'</div><button class="pbtn px" id="next">'+(qi===order.length-1?'▼ SEE YOUR DIG ▼':'▼ KEEP DIGGING ▼')+'</button>';
+  $('after').classList.remove('hide');
+  $('next').onclick=()=>{tag.classList.add('old');qi++;qi<order.length?ask():end()};
+  const hit=E.filter(e=>e.at&&from<e.at&&depth>=e.at);
+  if(hit.length){for(const e of hit){found.add(e.id);const mk=$('m-'+e.id);if(mk)mk.classList.add('lit')}save();queue.push(...hit);setTimeout(()=>{sfx.chime();popEgg()},700)}
+ },450+dur*1000)}
+let toastT;
+function popEgg(){
+ const el=$('toast');clearTimeout(toastT);const e=queue.shift();
+ if(!e){el.classList.add('hide');return}
+ const ms=e.q?8000:10000;
+ el.innerHTML='<div class="ic">'+ic(e,4)+'</div><div class="tx"><span class="lbl">'+(e.rel?'RELIC · '+fm(e.rel):e.at?'EGG · '+fm(e.at):'HIDDEN EGG')+'</span><h4>'+e.t.toUpperCase()+'</h4>'+(e.q?'<q>'+e.q+'</q>':'<p>'+e.d+'</p>')+'<small>'+e.s+'</small></div><button id="tClose" aria-label="Close">×</button><i class="tbar" style="animation-duration:'+ms+'ms"></i>';
+ el.classList.remove('hide','out');void el.offsetWidth;
+ const next=()=>{clearTimeout(toastT);el.classList.add('out');setTimeout(popEgg,300)};
+ $('tClose').onclick=next;toastT=setTimeout(next,ms)}
+function how(){
+ $('mcard').innerHTML='<h3>HOW TO PLAY</h3><ol><li>You get 7 prompts about Mary Shelley’s <i>Frankenstein</i> (1818).</li><li>You have 25 seconds to type an answer. Wrong ones don’t count, so keep trying.</li><li>Your answer sinks into the ground. Obvious answers barely move. Rare ones dig way deeper.</li><li>Quotes from the novel are buried at every layer, two are hidden on the surface, and relics glint in the dirt. Tap them as you dig past.</li></ol><div class="tiers">'+T.map(t=>'<div style="--c:'+t.c+'"><span>'+t.n.toUpperCase()+'</span><span>'+'+'+DIG[T.indexOf(t)]+'M</span></div>').join('')+'</div><small>Rarity comes from a built-in answer list, not live players.</small><button class="pbtn px" id="mOk">GOT IT</button>';
+ $('modal').classList.remove('hide');$('mOk').focus();$('mOk').onclick=()=>$('modal').classList.add('hide')}
+function eggsList(){
+ $('eggList').innerHTML='<li class="panel px" style="justify-content:center"><b>EGGS &amp; RELICS · '+found.size+' OF '+E.length+'</b></li>'+E.map(e=>found.has(e.id)
+  ?'<li class="panel px">'+ic(e,3)+'<div><b>'+e.t.toUpperCase()+'</b>'+(e.q?'<q>'+e.q+'</q>':'<small style="color:var(--ink)">'+e.d+'</small><br>')+'<small>'+e.s+'</small></div></li>'
+  :'<li class="panel px lock">'+(e.rel?icon('page'):icon(e.i))+'<div><b>STILL BURIED</b><small>'+(e.rel?'A relic near '+fm(e.rel)+'. Tap it as you dig past.':e.hid?'Hidden somewhere on the surface…':'Dig past '+fm(e.at)+' · '+layerAt(e.at).n)+'</small></div></li>').join('')}
+function end(){
+ if(depth>=MAX&&!endingShown){endingShown=true;ending(end);return}endingShown=false;
+ mode='end';if(depth>best)best=depth;save();ui('endUI');$('endUI').scrollTop=0;
+ $('eD').textContent=fm(depth);$('eS').textContent=score;
+ $('eLayer').textContent='You reached the '+layerAt(depth).n.toLowerCase()+'.';
+ $('eSq').innerHTML=results.map(r=>'<i title="'+(r<0?'No dig':T[r].n)+'" style="--c:'+(r<0?'#2a3150':T[r].c)+'"></i>').join('');
+ $('receipts').innerHTML='<li class="panel px" style="display:block;text-align:center"><b class="lbl" style="color:var(--pink)">CHAPTER RECEIPTS</b></li>'+receipts.map(r=>'<li class="panel px" style="--c:'+(r.m?T[r.m.t].c:'#6b7390')+'"><span class="qq">'+esc(r.q)+'</span><span class="aa">'+(r.m?esc(r.m.label):'— no dig —')+'</span><span class="tt">'+(r.m?T[r.m.t].n.toUpperCase():'')+'</span>'+(r.m&&REF[r.m.label]?'<span class="ch">Where it’s from: '+REF[r.m.label]+'</span>':r.m?'<span class="ch">A theme of the whole novel</span>':'')+'</li>').join('');
+ eggsList()}
+
+$('startBtn').onclick=start;
+$('sndBtn').onclick=()=>{muted=!muted;$('sndBtn').textContent=muted?'MUTE':'SND';if(!muted)ac()};
+$('dVal').parentElement.addEventListener('click',secretTap);document.querySelector('.brand h1').style.pointerEvents='auto';document.querySelector('.brand h1').addEventListener('click',secretTap);
+document.addEventListener('keydown',e=>{if(e.key==='`'&&document.activeElement!==$('ans')){e.preventDefault();presenter()}});$('again').onclick=start;$('howBtn').onclick=how;
+$('eggBtn').onclick=()=>{eggsList();$('mcard').innerHTML='<h3>EGGS &amp; RELICS</h3><ul class="eggs" style="margin:0 0 14px">'+$('eggList').innerHTML+'</ul><button class="pbtn px" id="mOk">CLOSE</button>';$('modal').classList.remove('hide');$('mOk').onclick=()=>$('modal').classList.add('hide')};
+$('homeBtn').onclick=()=>{mode='home';homeMeta();ui('homeUI');depth=0;cam(0,2.8)};
+$('form').onsubmit=e=>{e.preventDefault();attempt(false)};
+const hidden=id=>{if(mode!=='home')return;found.add(id);save();homeMeta();queue.push(E.find(x=>x.id===id));sfx.chime();popEgg()};
+$('things').addEventListener('click',e=>{const b=e.target.closest('.relic');if(!b)return;const r=E.find(x=>x.id===b.dataset.id);if(!found.has(r.id)){found.add(r.id);save();b.classList.add('got');homeMeta()}queue.push(r);sfx.chime();popEgg()});
+$('sky').addEventListener('click',e=>{if(e.target.closest('#cottage'))hidden('h1');else if(e.target.closest('#moon'))hidden('h2')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hide')){queue=[];$('modal').classList.add('hide');$('toast').classList.add('hide')}});
+}
+</script>
+</body>
+</html>
