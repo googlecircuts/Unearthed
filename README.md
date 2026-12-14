@@ -2,7 +2,7 @@
 
 A Frankenstein trivia dig game for English class. Rarer answers dig you deeper, from the forest floor down to the frozen Arctic.
 
-**Play it:** https://googlecircuts.github.io/unearthed
+**Play it:** https://googlecircuts.github.io/Unearthed/
 
 ## Editing at school
 
