@@ -596,7 +596,14 @@ function ending(after){
  $('eBtn').onclick=()=>{clearInterval(iv);$('ending').classList.add('hide');after()}}
 
 /* ---------- multiplayer: live class rooms ---------- */
-const FB_CONFIG=null; /* paste your Firebase config object here */
+const FB_CONFIG={
+ apiKey:"AIzaSyDRNjt9WhZW27mVOyAERsYXQv9UlbTGZeE",
+ authDomain:"unearthed-add4e.firebaseapp.com",
+ databaseURL:"https://unearthed-add4e-default-rtdb.firebaseio.com",
+ projectId:"unearthed-add4e",
+ storageBucket:"unearthed-add4e.firebasestorage.app",
+ messagingSenderId:"894085456051",
+ appId:"1:894085456051:web:a8952ca987324e06fd50c6"};
 let DB=null,MP=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function localDB(){
