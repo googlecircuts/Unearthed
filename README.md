@@ -32,11 +32,11 @@ Each question looks like this:
   [5,'Evian','evian']]},
 ```
 
-- The first number is the tier: `0` Surface (most common) up to `5` Unearthed (rarest).
+- The first number is the tier: `0` Surface (most common) up to `5` Unearthed (rarest). Use `-1` for a **movie myth**, something people think is in the book but is only in the movies (like Igor). It shows "MOVIE MYTH!" and digs 0 m.
 - Next comes the name that shows on screen.
 - Last come all the ways someone might type it, separated by `|`. Typos and short forms are handled automatically.
 
-Each game picks 7 random questions from the list.
+There are 16 questions, and each game picks 7 at random.
 
 ## Presenter mode
 
