@@ -115,6 +115,36 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 #tClose{flex:none;width:36px;height:36px;margin:-4px -2px 0 0;background:none;border:0;font:700 22px "Space Mono",monospace;color:var(--dim)}
 .tbar{position:absolute;left:0;bottom:0;height:3px;background:var(--spark);animation:tbar linear forwards}
 @keyframes tbar{from{width:100%}to{width:0}}
+
+.mpRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mpRow .pbtn{font-size:12px;letter-spacing:.1em;min-height:46px;padding:0 6px}
+.jin{width:100%;height:52px;font:700 18px "Space Mono",monospace;background:#0b1126;color:var(--ink);border:3px solid var(--cyan);padding:0 14px;margin:0 0 10px;text-align:center}
+#jCode{text-transform:uppercase;letter-spacing:.3em;font-size:24px}
+#jErr{color:var(--pink);min-height:20px;font-size:13px;margin-bottom:8px}
+#hostPanel{position:fixed;top:14px;left:14px;right:14px;bottom:14px;max-width:920px;margin:0 auto;overflow:auto;padding:20px 22px;background:rgba(15,22,48,.84)}
+.hTop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hTop .lbl{color:var(--dim)}
+.hCode{display:block;font:700 clamp(46px,10vw,88px)/1 Silkscreen,monospace;color:#ff8db4;text-shadow:-3px 0 var(--cyan),3px 0 rgba(255,79,139,.7);letter-spacing:.12em}
+.hUrl{font-size:14px;color:var(--dim);text-align:right}.hUrl b{color:var(--cyan)}
+.hMsg{font-size:18px;margin:10px 0}.hMsg b{color:var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chip2{padding:6px 12px;background:#0b1126;border:2px solid var(--edge);font-weight:700;font-size:15px;animation:pop .35s steps(4)}
+.chip2.done{border-color:var(--spark);color:var(--spark)}
+.hBig{width:100%;margin-top:14px}.hBig[disabled]{opacity:.4;cursor:default}
+.hQ{font:700 clamp(24px,4vw,40px)/1.3 "Space Mono",monospace;margin:8px 0 14px}.hQ.sm{font-size:clamp(18px,3vw,26px)}
+.hTimer{height:8px;background:rgba(255,255,255,.15);overflow:hidden}#hFill{height:100%;width:100%;background:var(--cyan)}
+.rev{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.rev li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;padding:8px 12px;background:#0b1126;border:2px solid var(--c)}
+.rev span{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rev b{font-size:16px}.rev i{font:700 11px Silkscreen,monospace;color:var(--c);font-style:normal;white-space:nowrap}
+@media(max-width:600px){.rev li{grid-template-columns:minmax(0,1fr) auto}.rev span{grid-column:1/-1}}
+.lbT{font:700 12px Silkscreen,monospace;letter-spacing:.14em;color:var(--pink);margin:6px 0 8px}
+.lb{padding:0 0 0 28px;margin:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li i{height:14px;background:var(--pink);transition:width .8s}.lb li b{text-align:right;color:var(--cyan);font-variant-numeric:tabular-nums}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:10px 0 18px}
+.pod{text-align:center;padding:16px 8px;background:#0b1126;border:3px solid var(--edge);display:grid;gap:4px}
+.pod.p0{border-color:var(--spark);order:2;padding:34px 8px;box-shadow:0 0 30px rgba(157,255,92,.3)}.pod.p1{order:1}.pod.p2{order:3}
+.pod span{font:700 12px Silkscreen,monospace;color:var(--dim)}.pod b{font-size:20px;overflow-wrap:anywhere}.pod i{font-style:normal;color:var(--cyan);font-weight:700}
 #lamp{position:absolute;left:50%;width:28px;margin:-44px 0 0 -14px;transition:top 2s cubic-bezier(.45,0,.25,1);filter:drop-shadow(0 0 10px rgba(255,179,71,.8));animation:sway 2.4s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(6deg)}}
 .tag{position:absolute;left:50%;transform:translateX(-50%) rotate(-7deg);font:700 19px "Space Mono",monospace;text-transform:uppercase;white-space:nowrap;padding:10px 18px;background:#141c38;border:3px solid var(--c);color:var(--ink);box-shadow:0 0 22px -6px var(--c);transition:top 2s cubic-bezier(.45,0,.25,1);z-index:2}
@@ -157,6 +187,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
   <div class="homeFoot">
     <button class="panel px eggBox" id="eggBtn"><span class="tagline">FRANKENSTEIN · 1818</span><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v10H3zM9 21v-6h6v6"/></svg><b>EGGS &amp; RELICS</b><i id="eggCount">0 of 9 found</i></button>
     <button class="pbtn px" id="startBtn">▼ START DIGGING ▼</button>
+    <div class="mpRow"><button class="pbtn cy px" id="hostBtn">HOST A ROOM</button><button class="pbtn cy px" id="joinBtn">JOIN A ROOM</button></div>
     <div class="small"><span class="lbl" id="bestLbl">BEST · 0m</span><button class="pbtn sm px" id="howBtn">HOW TO PLAY</button></div>
   </div>
 </div>
@@ -254,6 +285,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 .tiers{display:grid;gap:4px;margin:6px 0 14px;text-align:left}
 .tiers div{display:flex;justify-content:space-between;font:700 11px Silkscreen,monospace;letter-spacing:.1em;color:var(--c);border-bottom:1px dashed rgba(255,255,255,.12);padding:4px 0}
 </style>
+<div id="hostUI" class="ov hide"><div id="hostPanel" class="panel px"></div></div>
 <div id="endUI" class="ov hide"><main>
   <div class="endCard panel px">
     <span class="lbl">DIG COMPLETE</span>
@@ -497,7 +529,7 @@ function cam(d,dur){
  const lp=$('lamp');lp.style.transitionDuration=(dur||2)+'s';lp.style.top=yAt(d)+'px';lp.style.display=mode==='home'?'none':''}
 function hud(){$('dVal').textContent=fm(shown);$('sVal').textContent=score}
 function countUp(to,dur){const from=shown,t0=performance.now();const st=n=>{const k=Math.min((n-t0)/dur,1),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;shown=from+(to-from)*e;hud();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function ui(id){for(const s of ['homeUI','playUI','endUI'])$(s).classList.toggle('hide',s!==id)}
+function ui(id){for(const s of ['homeUI','playUI','endUI','hostUI'])$(s).classList.toggle('hide',s!==id)}
 
 const REF={'Geneva':'Chapter 1','Switzerland':'Chapter 1','Ingolstadt':'Chapter 3','The Arctic':'Walton’s letters','The Alps':'Chapters 9–10','Mont Blanc':'Chapter 9','England':'Chapter 19','Germany':'Chapter 3','Scotland':'Chapter 19','Ireland':'Chapter 21','London':'Chapter 19','Chamonix':'Chapter 9','Lake Geneva':'Chapter 22','The Orkney Islands':'Chapters 19–20','Montanvert':'Chapter 10','Sea of Ice':'Chapter 10','Oxford':'Chapter 19','Evian':'Chapter 23','Perth':'Chapter 19','Matlock':'Chapter 19','Cumberland':'Chapter 19','Archangel':'Walton’s letters','St. Petersburg':'Walton’s letters','The Rhine':'Chapter 18','Plainpalais':'Chapter 7','Paris':'Chapter 21',
  'Victor Frankenstein':'Chapter 1','The Creature':'Chapter 5','Elizabeth Lavenza':'Chapter 1','Henry Clerval':'Chapter 2','Robert Walton':'Walton’s letters','William':'Chapter 7','Justine Moritz':'Chapter 6','Alphonse Frankenstein':'Chapter 1','Felix De Lacey':'Chapter 12','Safie':'Chapter 13','Agatha De Lacey':'Chapter 12','Old De Lacey':'Chapter 12','Caroline Beaufort':'Chapter 1','Ernest Frankenstein':'Chapter 6','M. Waldman':'Chapter 3','M. Krempe':'Chapter 3','Mr. Kirwin':'Chapter 21','Margaret Saville':'Walton’s letters',"Beaufort (Caroline's father)":'Chapter 1',
@@ -562,18 +594,145 @@ function ending(after){
  const line='He was soon borne away by the waves and lost in darkness and distance.';let i=0;
  const iv=setInterval(()=>{i++;$('eQ').textContent=line.slice(0,i);if(i%3===0)sfx.tick();if(i>=line.length){clearInterval(iv);$('eTxt').classList.add('done')}},70);
  $('eBtn').onclick=()=>{clearInterval(iv);$('ending').classList.add('hide');after()}}
+
+/* ---------- multiplayer: live class rooms ---------- */
+const FB_CONFIG=null; /* paste your Firebase config object here */
+let DB=null,MP=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function localDB(){
+ const K='unearthed-mpdb',bc=('BroadcastChannel' in window)?new BroadcastChannel('unearthed-mpdb'):null,subs=[];
+ const read=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}};
+ const get=(o,p)=>p.reduce((a,k)=>a==null?null:a[k],o);
+ const put=(o,p,v)=>{let a=o;for(let i=0;i<p.length-1;i++){if(!a[p[i]]||typeof a[p[i]]!=='object')a[p[i]]={};a=a[p[i]]}if(v==null)delete a[p[p.length-1]];else a[p[p.length-1]]=v};
+ const snap=v=>({val:()=>v==null?null:JSON.parse(JSON.stringify(v)),exists:()=>v!=null});
+ const fire=()=>{const tr=read();subs.slice().forEach(s=>s.cb(snap(get(tr,s.p))))};
+ if(bc)bc.onmessage=fire;
+ const write=f=>{const tr=read();f(tr);try{localStorage.setItem(K,JSON.stringify(tr))}catch(e){}if(bc)bc.postMessage(1);fire()};
+ const ref=path=>{const p=path.split('/').filter(Boolean);return{
+  set:v=>{write(tr=>put(tr,p,v));return Promise.resolve()},
+  update:o=>{write(tr=>{for(const k in o)put(tr,p.concat(k.split('/')),o[k])});return Promise.resolve()},
+  remove:()=>{write(tr=>put(tr,p,null));return Promise.resolve()},
+  once:()=>Promise.resolve(snap(get(read(),p))),
+  on:(ev,cb)=>{subs.push({p,cb});cb(snap(get(read(),p)));return cb},
+  off:()=>{for(let i=subs.length-1;i>=0;i--)if(subs[i].p.join('/')===p.join('/'))subs.splice(i,1)}}};
+ return {ref}}
+async function mpReady(){
+ if(DB)return DB;
+ if(/localmp/.test(location.search)){DB=localDB();return DB}
+ if(!FB_CONFIG)return null;
+ try{if(!window.firebase){await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')}
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);DB=firebase.database()}catch(e){DB=null}
+ return DB}
+function mpUnavailable(){
+ $('mcard').innerHTML='<h3>NOT CONNECTED YET</h3><p>Multiplayer needs a Firebase database. Once the config is pasted into the game, class rooms turn on.</p><p style="margin-top:8px">Multiplayer only works on the GitHub site, not inside Claude.</p><br><button class="pbtn px" id="mOk">GOT IT</button>';
+ $('modal').classList.remove('hide');$('mOk').onclick=()=>$('modal').classList.add('hide')}
+function mpLeave(){
+ if(MP&&DB){const R0='rooms/'+MP.code;DB.ref(R0).off();DB.ref(R0+'/players').off();DB.ref(R0+'/answers').off();if(MP.raf)cancelAnimationFrame(MP.raf)}
+ MP=null}
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+
+/* host */
+async function hostRoom(){
+ ac();if(!await mpReady()){mpUnavailable();return}
+ const code=newCode(),ord=[...P.keys()].sort(()=>Math.random()-.5).slice(0,7);
+ await DB.ref('rooms/'+code).set({state:'lobby',qi:-1,order:ord,created:Date.now()});
+ MP={role:'host',code,order:ord,state:'lobby',qi:-1,players:{},answers:{},lead:0};
+ mode='host';ui('hostUI');cam(0,1.6);
+ let seen=0;
+ DB.ref('rooms/'+code+'/players').on('value',s=>{MP.players=s.val()||{};const n=Object.keys(MP.players).length;if(n>seen&&MP.state==='lobby')sfx.chime();seen=n;renderHost()});
+ DB.ref('rooms/'+code+'/answers').on('value',s=>{MP.answers=s.val()||{};renderHost();allIn()});
+ renderHost()}
+function plist(){return Object.entries(MP.players||{}).map(([id,p])=>Object.assign({id},p))}
+function board(pl,max,start){const s=[...pl].sort((a,b)=>(b.depth||0)-(a.depth||0)).slice(0,max);if(!s.length)return '';const top=Math.max(1,...s.map(p=>p.depth||0));return '<ol class="lb" start="'+(start||1)+'">'+s.map(p=>'<li><span>'+esc(p.name)+'</span><i style="width:'+Math.max(3,(p.depth||0)/top*100).toFixed(1)+'%"></i><b>'+fm(p.depth||0)+'</b></li>').join('')+'</ol>'}
+function renderHost(){
+ if(!MP||MP.role!=='host')return;
+ const pl=plist(),n=pl.length,A=(MP.answers&&MP.answers[MP.qi])||{};
+ let h='<div class="hTop"><div><span class="lbl">ROOM CODE</span><b class="hCode">'+MP.code+'</b></div><div class="hUrl">on your phone go to<br><b>'+esc(location.host+location.pathname)+'</b><br>and tap JOIN A ROOM</div></div>';
+ if(MP.state==='lobby'){
+  h+='<div class="hMsg">'+(n?'<b>'+n+'</b> digger'+(n>1?'s':'')+' ready':'waiting for diggers…')+'</div><div class="chips">'+pl.map(p=>'<span class="chip2 px">'+esc(p.name)+'</span>').join('')+'</div><button class="pbtn px hBig" id="hGo"'+(n?'':' disabled')+'>▼ START THE DIG ▼</button>';
+ }else if(MP.state==='question'){
+  const pr=P[MP.order[MP.qi]],got=pl.filter(p=>A[p.id]).length;
+  h+='<span class="lbl" style="color:var(--pink)">PROMPT '+(MP.qi+1)+' OF '+MP.order.length+'</span><h2 class="hQ">'+esc(pr.q)+'</h2><div class="hTimer"><div id="hFill"></div></div><div class="hMsg"><b id="hSec">25</b>s left · <b>'+got+'</b> of '+n+' answered</div><div class="chips">'+pl.map(p=>'<span class="chip2 px'+(A[p.id]?' done':'')+'">'+esc(p.name)+'</span>').join('')+'</div><button class="pbtn sm px" id="hSkip">REVEAL NOW</button>';
+ }else if(MP.state==='reveal'){
+  const pr=P[MP.order[MP.qi]],tv=a=>a&&a.t!=null?a.t:-2;
+  const rows=pl.map(p=>({p,a:A[p.id]})).sort((x,y)=>tv(y.a)-tv(x.a));
+  h+='<span class="lbl" style="color:var(--pink)">PROMPT '+(MP.qi+1)+' OF '+MP.order.length+'</span><h2 class="hQ sm">'+esc(pr.q)+'</h2><ul class="rev">'+rows.map(({p,a})=>{const t=a&&a.t!=null?a.t:null,c=t==null?'#4a5070':t<0?'#ff4f8b':T[t].c;return '<li class="px" style="--c:'+c+'"><span>'+esc(p.name)+'</span><b>'+(a&&a.label?esc(a.label):'— no answer —')+'</b><i>'+(t==null?'NO DIG':t<0?'MOVIE MYTH':T[t].n.toUpperCase()+' · +'+DIG[t]+'M')+'</i></li>'}).join('')+'</ul><div class="lbT">DEEPEST DIGGERS</div>'+board(pl,5)+'<button class="pbtn px hBig" id="hNext">'+(MP.qi<MP.order.length-1?'▼ NEXT QUESTION ▼':'▼ FINAL RESULTS ▼')+'</button>';
+ }else if(MP.state==='final'){
+  const s=[...pl].sort((a,b)=>(b.depth||0)-(a.depth||0));
+  h+='<div class="lbT" style="text-align:center;font-size:16px">FINAL DIG</div><div class="podium">'+s.slice(0,3).map((p,i)=>'<div class="pod px p'+i+'"><span>'+['1ST','2ND','3RD'][i]+'</span><b>'+esc(p.name)+'</b><i>'+fm(p.depth||0)+'</i></div>').join('')+'</div>'+board(s.slice(3),30,4)+'<button class="pbtn cy px hBig" id="hEnd">▲ CLOSE ROOM ▲</button>';
+ }
+ $('hostPanel').innerHTML=h;
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on('hGo',()=>{if(n)nextQ()});on('hSkip',hostReveal);on('hNext',()=>MP.qi<MP.order.length-1?nextQ():hostFinal());
+ on('hEnd',()=>{DB.ref('rooms/'+MP.code).remove();mpLeave();mode='home';homeMeta();ui('homeUI');depth=0;cam(0,2.6)});
+ if(MP.state==='question')hostTimer()}
+function nextQ(){
+ MP.qi++;MP.state='question';MP.revealing=false;MP.tEnd=performance.now()+26500;
+ DB.ref('rooms/'+MP.code).update({state:'question',qi:MP.qi});
+ renderHost();cancelAnimationFrame(MP.raf);hostTick()}
+function hostTimer(){const left=Math.max(0,MP.tEnd-performance.now());const f=$('hFill'),s=$('hSec');if(f)f.style.width=Math.min(100,left/250)+'%';if(s)s.textContent=Math.ceil(Math.min(left,25000)/1000);return left}
+function hostTick(){if(!MP||MP.state!=='question')return;if(hostTimer()<=0){hostReveal();return}MP.raf=requestAnimationFrame(hostTick)}
+function allIn(){if(!MP||MP.role!=='host'||MP.state!=='question'||MP.revealing)return;const pl=plist(),A=MP.answers[MP.qi]||{};if(pl.length&&pl.every(p=>A[p.id])){MP.revealing=true;setTimeout(hostReveal,1400)}}
+function hostReveal(){
+ if(!MP||MP.state!=='question')return;
+ MP.state='reveal';cancelAnimationFrame(MP.raf);DB.ref('rooms/'+MP.code).update({state:'reveal'});renderHost();
+ const A=MP.answers[MP.qi]||{},vals=Object.values(A);
+ if(vals.some(a=>a.t>=5))setTimeout(()=>strike(true),400);else if(vals.some(a=>a.t===4))setTimeout(()=>strike(false),400);else sfx.land(1);
+ setTimeout(()=>{MP&&(MP.lead=Math.max(0,...plist().map(p=>p.depth||0)));if(MP)cam(MP.lead,2.4)},1500)}
+function hostFinal(){MP.state='final';DB.ref('rooms/'+MP.code).update({state:'final'});renderHost();setTimeout(()=>{strike(true);sfx.chime()},300)}
+
+/* player */
+function joinRoom(){
+ $('mcard').innerHTML='<h3>JOIN A ROOM</h3><input id="jCode" class="jin px" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" aria-label="Room code"><input id="jName" class="jin px" maxlength="14" placeholder="your name" autocomplete="off" aria-label="Your name"><div id="jErr"></div><button class="pbtn px" id="jGo">▼ JOIN ▼</button><button class="pbtn sm px" id="jX" style="width:100%;margin-top:8px">CANCEL</button>';
+ $('modal').classList.remove('hide');$('jCode').focus();
+ $('jX').onclick=()=>$('modal').classList.add('hide');
+ const go=async()=>{const code=$('jCode').value.trim().toUpperCase(),name=$('jName').value.trim();
+  if(code.length!==4){$('jErr').textContent='Room codes are 4 letters.';return}
+  if(!name){$('jErr').textContent='Add your name so the class knows who dug deepest.';return}
+  $('jErr').textContent='joining…';ac();
+  if(!await mpReady()){$('modal').classList.add('hide');mpUnavailable();return}
+  const s=await DB.ref('rooms/'+code).once('value');
+  if(!s.exists()){$('jErr').textContent='No room with that code. Check the screen and try again.';return}
+  if(s.val().state==='final'){$('jErr').textContent='That dig already ended.';return}
+  $('modal').classList.add('hide');doJoin(code,name)};
+ $('jGo').onclick=go;
+ $('jName').onkeydown=e=>{if(e.key==='Enter')go()};$('jCode').onkeydown=e=>{if(e.key==='Enter')$('jName').focus()}}
+async function doJoin(code,name){
+ const pid='p'+Math.random().toString(36).slice(2,10);
+ await DB.ref('rooms/'+code+'/players/'+pid).set({name,depth:0,score:0});
+ MP={role:'player',code,pid,name,lastQi:-1,lastState:''};
+ order=[0,1,2,3,4,5,6];qi=0;score=0;depth=0;shown=0;results=[];receipts=[];buried.length=0;build();locked=true;
+ mode='play';ui('playUI');hud();squares();cam(0,2.4);
+ $('q').textContent='You’re in, '+name+'! Waiting for the host to start the dig…';$('prompt').classList.remove('up','gone');$('verdict').innerHTML='';
+ $('askBox').classList.add('hide');$('after').classList.add('hide');$('count').classList.remove('hide');$('countTxt').textContent='room '+code+' · watch the big screen';
+ DB.ref('rooms/'+code).on('value',s=>onRoom(s.val()))}
+function onRoom(r){
+ if(!MP||MP.role!=='player')return;
+ if(!r){if(mode==='play'&&locked){$('after').innerHTML='<div class="rare">The host closed the room.</div>';$('after').classList.remove('hide')}return}
+ if(r.order)order=r.order;
+ if(r.state==='question'&&r.qi!==MP.lastQi){MP.lastQi=r.qi;qi=r.qi;ask()}
+ else if(r.state==='reveal'&&!locked&&MP.lastQi===r.qi){attempt(true)}
+ else if(r.state==='final'&&MP.lastState!=='final'){setTimeout(end,600)}
+ MP.lastState=r.state}
+async function mpRank(){
+ if(!MP||!DB)return;
+ const s=await DB.ref('rooms/'+MP.code+'/players').once('value'),pl=Object.entries(s.val()||{}).map(([id,p])=>Object.assign({id},p)).sort((a,b)=>(b.depth||0)-(a.depth||0));
+ const k=pl.findIndex(p=>p.id===MP.pid)+1;
+ if(k)$('eLayer').innerHTML='You placed <b style="color:var(--spark)">#'+k+'</b> of '+pl.length+' in room '+MP.code+'. '+esc($('eLayer').textContent)}
 function homeMeta(){$('eggCount').textContent=found.size+' of '+E.length+' found';$('bestLbl').textContent='BEST · '+fm(best)}
 build();cam(0,.01);homeMeta();
 addEventListener('resize',()=>{const w=innerWidth;build();cam(depth,.01)});
 
 function squares(){$('squares').innerHTML=order.map((_,i)=>'<i class="'+(i<qi?'on':i===qi?'now':'')+'"></i>').join('');$('pLbl').textContent=$('pLbl2').textContent='PROMPT '+(qi+1)+' OF '+order.length}
 function start(){
+ if(MP)mpLeave();
  order=[...P.keys()].sort(()=>Math.random()-.5).slice(0,7);qi=0;score=0;depth=0;shown=0;results=[];receipts=[];ac();$('verdict').innerHTML='';buried.length=0;build();
  mode='play';ui('playUI');hud();squares();$('q').textContent=P[order[0]].q;$('prompt').classList.remove('up');
  $('askBox').classList.add('hide');$('after').classList.add('hide');$('count').classList.remove('hide');
  cam(0,2.4);let n=3;$('countTxt').textContent='digging · the clock starts in '+n;
  const iv=setInterval(()=>{n--;if(n>0)$('countTxt').textContent='digging · the clock starts in '+n;else{clearInterval(iv);$('count').classList.add('hide');ask()}},900)}
 function ask(){
+ document.querySelectorAll('.tag:not(.old)').forEach(x=>x.classList.add('old'));$('count').classList.add('hide');
  const pr=P[order[qi]];locked=false;squares();$('q').textContent=pr.q;$('prompt').classList.remove('up','gone');$('verdict').innerHTML='';
  $('tiers').innerHTML=T.map((t,i)=>'<div class="tl" id="tl'+i+'" style="--c:'+t.c+';top:'+yAt(depth+DIG[i])+'px"><span>'+t.n.toUpperCase()+' · '+t.p+'</span></div>').join('');
  $('after').classList.add('hide');$('askBox').classList.remove('hide');$('msg').textContent='';
@@ -596,6 +755,7 @@ function attempt(timeout){
 function finish(m,raw){
  locked=true;cancelAnimationFrame(raf);const myth=m&&m.t<0?m:null;if(myth)m=null;
  const pr=P[order[qi]],pts=m?T[m.t].p:0,from=depth;score+=pts;depth=Math.min(depth+(m?DIG[m.t]:0),MAX);const dur=m?DUR[m.t]:.6;results.push(m?m.t:-1);receipts.push({q:pr.q,raw,m,myth});
+ if(MP&&MP.role==='player'&&DB){const R0='rooms/'+MP.code;DB.ref(R0+'/answers/'+qi+'/'+MP.pid).set({name:MP.name,label:m?m.label:myth?myth.label:null,t:m?m.t:myth?-1:null,raw:raw||''});DB.ref(R0+'/players/'+MP.pid).update({depth,score})}
  $('askBox').classList.add('hide');$('ans').blur();$('prompt').classList.add('gone');
  const c=myth?'#ff4f8b':m?T[m.t].c:'#6b7390',text=m?m.label:myth?raw:'time’s up';
  const html='“'+esc(text)+'” <em>▼</em><small>'+(m?T[m.t].n.toUpperCase()+' · +'+DIG[m.t]+'M':myth?'MOVIE MYTH · NO DIG':'THE SOIL STAYS STILL')+'</small>';
@@ -610,9 +770,10 @@ function finish(m,raw){
   tag.classList.add('done');if(m){const tl=$('tl'+m.t);if(tl)tl.classList.add('hit')}verdict(m,pts,myth);if(m){sfx.land(m.t);if(m.t>=5)strike(true);else if(m.t===4)strike(false)}else sfx.nope();
   buried.push({d:depth,c,html});
   const rare=[...pr.a].sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>'<b>'+esc(a[1])+'</b>').join(' · ');
-  $('after').innerHTML='<div class="rare">rarest buried: '+rare+'</div><button class="pbtn px" id="next">'+(qi===order.length-1?'▼ SEE YOUR DIG ▼':'▼ KEEP DIGGING ▼')+'</button>';
+  if(MP&&MP.role==='player'){$('after').innerHTML='<div class="rare">rarest buried: '+rare+'</div><div class="rare"><b>▼ waiting for the next question ▼</b></div>';$('after').classList.remove('hide')}
+  else{$('after').innerHTML='<div class="rare">rarest buried: '+rare+'</div><button class="pbtn px" id="next">'+(qi===order.length-1?'▼ SEE YOUR DIG ▼':'▼ KEEP DIGGING ▼')+'</button>';
   $('after').classList.remove('hide');
-  $('next').onclick=()=>{tag.classList.add('old');qi++;qi<order.length?ask():end()};
+  $('next').onclick=()=>{tag.classList.add('old');qi++;qi<order.length?ask():end()}}
   const hit=E.filter(e=>e.at&&from<e.at&&depth>=e.at);
   if(hit.length){for(const e of hit){found.add(e.id);const mk=$('m-'+e.id);if(mk)mk.classList.add('lit')}save();queue.push(...hit);setTimeout(()=>{sfx.chime();popEgg()},700)}
  },450+dur*1000)}
@@ -639,14 +800,16 @@ function end(){
  $('eLayer').textContent='You reached the '+layerAt(depth).n.toLowerCase()+'.';
  $('eSq').innerHTML=results.map(r=>'<i title="'+(r<0?'No dig':T[r].n)+'" style="--c:'+(r<0?'#2a3150':T[r].c)+'"></i>').join('');
  $('receipts').innerHTML='<li class="panel px" style="display:block;text-align:center"><b class="lbl" style="color:var(--pink)">CHAPTER RECEIPTS</b></li>'+receipts.map(r=>'<li class="panel px" style="--c:'+(r.m?T[r.m.t].c:'#6b7390')+'"><span class="qq">'+esc(r.q)+'</span><span class="aa">'+(r.m?esc(r.m.label):r.myth?esc(r.myth.label):'— no dig —')+'</span><span class="tt">'+(r.m?T[r.m.t].n.toUpperCase():'')+'</span>'+(r.m&&REF[r.m.label]?'<span class="ch">Where it’s from: '+REF[r.m.label]+'</span>':r.m&&/theme/i.test(r.q)?'<span class="ch">A theme of the whole novel</span>':r.myth?'<span class="ch" style="color:var(--pink)">Not in the novel. That’s from the movies.</span>':'')+'</li>').join('');
- eggsList()}
+ eggsList();
+ if(MP&&MP.role==='player')mpRank()}
 
 $('startBtn').onclick=start;
+$('hostBtn').onclick=hostRoom;$('joinBtn').onclick=joinRoom;
 $('sndBtn').onclick=()=>{muted=!muted;$('sndBtn').textContent=muted?'MUTE':'SND';if(!muted)ac()};
 $('dVal').parentElement.addEventListener('click',secretTap);document.querySelector('.brand h1').style.pointerEvents='auto';document.querySelector('.brand h1').addEventListener('click',secretTap);
 document.addEventListener('keydown',e=>{if(e.key==='`'&&document.activeElement!==$('ans')){e.preventDefault();presenter()}});$('again').onclick=start;$('howBtn').onclick=how;
 $('eggBtn').onclick=()=>{eggsList();$('mcard').innerHTML='<h3>EGGS &amp; RELICS</h3><ul class="eggs" style="margin:0 0 14px">'+$('eggList').innerHTML+'</ul><button class="pbtn px" id="mOk">CLOSE</button>';$('modal').classList.remove('hide');$('mOk').onclick=()=>$('modal').classList.add('hide')};
-$('homeBtn').onclick=()=>{mode='home';homeMeta();ui('homeUI');depth=0;cam(0,2.8)};
+$('homeBtn').onclick=()=>{mpLeave();mode='home';homeMeta();ui('homeUI');depth=0;cam(0,2.8)};
 $('form').onsubmit=e=>{e.preventDefault();attempt(false)};
 const hidden=id=>{if(mode!=='home')return;found.add(id);save();homeMeta();queue.push(E.find(x=>x.id===id));sfx.chime();popEgg()};
 $('things').addEventListener('click',e=>{const b=e.target.closest('.relic');if(!b)return;const r=E.find(x=>x.id===b.dataset.id);if(!found.has(r.id)){found.add(r.id);save();b.classList.add('got');homeMeta()}queue.push(r);sfx.chime();popEgg()});
