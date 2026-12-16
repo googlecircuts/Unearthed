@@ -36,7 +36,7 @@ Each question looks like this:
 - Next comes the name that shows on screen.
 - Last come all the ways someone might type it, separated by `|`. Typos and short forms are handled automatically.
 
-There are 16 questions, and each game picks 7 at random.
+There are 16 questions, and every game uses all 16 in a random order.
 
 ## Presenter mode
 

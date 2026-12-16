@@ -182,7 +182,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
   <div class="brand">
     <h1>UNEARTHED</h1>
     <div class="sub">THE DAILY DIG</div>
-    <p>7 prompts · 25 seconds each · rarer answers dig deeper</p>
+    <p>16 prompts · 25 seconds each · rarer answers dig deeper</p>
   </div>
   <div class="homeFoot">
     <button class="panel px eggBox" id="eggBtn"><span class="tagline">FRANKENSTEIN · 1818</span><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v10H3zM9 21v-6h6v6"/></svg><b>EGGS &amp; RELICS</b><i id="eggCount">0 of 9 found</i></button>
@@ -203,6 +203,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 #squares i{width:16px;height:16px;background:#0f1630;border:2px solid var(--edge)}
 #squares i.now{border-color:var(--pink);background:#3a1430}
 #squares i.on{background:var(--pink);border-color:var(--pink)}
+#squares.many{gap:2px}#squares.many i{width:9px;height:14px;border-width:1px}
+.sq{flex-wrap:wrap}
 .mid .lbl{font-size:9px;color:var(--dim);display:block;margin-top:4px}
 #prompt{position:fixed;top:84px;left:14px;right:14px;max-width:520px;margin:0 auto;padding:16px 18px 12px;transition:transform .6s,opacity .6s;transform-origin:top center}
 #prompt.up{transform:translateY(-6px) scale(.88);opacity:.82}
@@ -312,7 +314,7 @@ const L=[
  {d:0,n:'Forest floor',bg:'#0c1410'},{d:500,n:'Topsoil',bg:'#1c130b'},{d:1500,n:'Roots',bg:'#21150b'},
  {d:2500,n:'Graveyard',bg:'#191513'},{d:3500,n:'Buried laboratory',bg:'#0e1912'},{d:4500,n:'Bedrock',bg:'#13141a'},
  {d:5500,n:'Ice caves',bg:'#0a1a26'},{d:6500,n:'Frozen sea',bg:'#06121e'}];
-const MAX=7000;
+const MAX=16000;
 const I={
  page:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>',
  flower:'<circle cx="12" cy="9" r="2"/><path d="M12 5a2 2 0 1 1 0-.1M16 9a2 2 0 1 1 .1 0M12 13a2 2 0 1 1 0 .1M8 9a2 2 0 1 1-.1 0M12 11v10M12 17c-2-2-4-2-5-1"/>',
@@ -429,6 +431,7 @@ const RL=[
  {id:'r9',rel:5850,x:70,sp:['sled',{a:'#c0c8d0',b:'#7a5a34',c:'#5a3e22'}],t:"Victor's dog sled",d:'Victor chased the Creature across the frozen Arctic by dog sled. Walton’s crew found him half-frozen on a sheet of ice.',s:'Walton’s letters'},
  {id:'r10',rel:6750,x:17,sp:['basket',{a:'#8a6a3a',b:'#a07840',c:'#6a4a26'}],t:'A basket of remains',d:'Victor tore apart the half-finished female creature, packed her remains in a basket with stones, and sank it in the sea off the Orkney Islands.',s:'Chapter 20'}];
 E.push(...RL);
+const SC=16/7,r50=x=>Math.round(x*SC/50)*50;L.forEach(l=>l.d=r50(l.d));E.forEach(e=>{if(e.at)e.at=r50(e.at)});RL.forEach(r=>r.rel=r50(r.rel));
 const more=[
  [2,[[1,'Biology','biology|life science'],[1,'Medicine','medicine'],[2,'Physics','physics'],[2,'Magic and the occult','magic|occult|sorcery|witchcraft']]],
  [1,[[4,'Paris','paris'],[5,'Plainpalais','plainpalais'],[5,'Rotterdam','rotterdam|holland']]],
@@ -641,7 +644,7 @@ const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floo
 /* host */
 async function hostRoom(){
  ac();if(!await mpReady()){mpUnavailable();return}
- const code=newCode(),ord=[...P.keys()].sort(()=>Math.random()-.5).slice(0,7);
+ const code=newCode(),ord=[...P.keys()].sort(()=>Math.random()-.5);
  await DB.ref('rooms/'+code).set({state:'lobby',qi:-1,order:ord,created:Date.now()});
  MP={role:'host',code,order:ord,state:'lobby',qi:-1,players:{},answers:{},lead:0};
  mode='host';ui('hostUI');cam(0,1.6);
@@ -708,7 +711,7 @@ async function doJoin(code,name){
  const pid='p'+Math.random().toString(36).slice(2,10);
  await DB.ref('rooms/'+code+'/players/'+pid).set({name,depth:0,score:0});
  MP={role:'player',code,pid,name,lastQi:-1,lastState:''};
- order=[0,1,2,3,4,5,6];qi=0;score=0;depth=0;shown=0;results=[];receipts=[];buried.length=0;build();locked=true;
+ order=[...P.keys()];qi=0;score=0;depth=0;shown=0;results=[];receipts=[];buried.length=0;build();locked=true;
  mode='play';ui('playUI');hud();squares();cam(0,2.4);
  $('q').textContent='You’re in, '+name+'! Waiting for the host to start the dig…';$('prompt').classList.remove('up','gone');$('verdict').innerHTML='';
  $('askBox').classList.add('hide');$('after').classList.add('hide');$('count').classList.remove('hide');$('countTxt').textContent='room '+code+' · watch the big screen';
@@ -730,10 +733,10 @@ function homeMeta(){$('eggCount').textContent=found.size+' of '+E.length+' found
 build();cam(0,.01);homeMeta();
 addEventListener('resize',()=>{const w=innerWidth;build();cam(depth,.01)});
 
-function squares(){$('squares').innerHTML=order.map((_,i)=>'<i class="'+(i<qi?'on':i===qi?'now':'')+'"></i>').join('');$('pLbl').textContent=$('pLbl2').textContent='PROMPT '+(qi+1)+' OF '+order.length}
+function squares(){$('squares').classList.toggle('many',order.length>8);$('squares').innerHTML=order.map((_,i)=>'<i class="'+(i<qi?'on':i===qi?'now':'')+'"></i>').join('');$('pLbl').textContent=$('pLbl2').textContent='PROMPT '+(qi+1)+' OF '+order.length}
 function start(){
  if(MP)mpLeave();
- order=[...P.keys()].sort(()=>Math.random()-.5).slice(0,7);qi=0;score=0;depth=0;shown=0;results=[];receipts=[];ac();$('verdict').innerHTML='';buried.length=0;build();
+ order=[...P.keys()].sort(()=>Math.random()-.5);qi=0;score=0;depth=0;shown=0;results=[];receipts=[];ac();$('verdict').innerHTML='';buried.length=0;build();
  mode='play';ui('playUI');hud();squares();$('q').textContent=P[order[0]].q;$('prompt').classList.remove('up');
  $('askBox').classList.add('hide');$('after').classList.add('hide');$('count').classList.remove('hide');
  cam(0,2.4);let n=3;$('countTxt').textContent='digging · the clock starts in '+n;
@@ -794,7 +797,7 @@ function popEgg(){
  const next=()=>{clearTimeout(toastT);el.classList.add('out');setTimeout(popEgg,300)};
  $('tClose').onclick=next;toastT=setTimeout(next,ms)}
 function how(){
- $('mcard').innerHTML='<h3>HOW TO PLAY</h3><ol><li>You get 7 prompts about Mary Shelley’s <i>Frankenstein</i> (1818).</li><li>You have 25 seconds to type an answer. Wrong ones don’t count, so keep trying.</li><li>Your answer sinks into the ground. Obvious answers barely move. Rare ones dig way deeper.</li><li>Quotes from the novel are buried at every layer, two are hidden on the surface, and relics glint in the dirt. Tap them as you dig past.</li></ol><div class="tiers">'+T.map(t=>'<div style="--c:'+t.c+'"><span>'+t.n.toUpperCase()+'</span><span>'+'+'+DIG[T.indexOf(t)]+'M</span></div>').join('')+'</div><small>Rarity comes from a built-in answer list, not live players.</small><button class="pbtn px" id="mOk">GOT IT</button>';
+ $('mcard').innerHTML='<h3>HOW TO PLAY</h3><ol><li>You get 16 prompts about Mary Shelley’s <i>Frankenstein</i> (1818).</li><li>You have 25 seconds to type an answer. Wrong ones don’t count, so keep trying.</li><li>Your answer sinks into the ground. Obvious answers barely move. Rare ones dig way deeper.</li><li>Quotes from the novel are buried at every layer, two are hidden on the surface, and relics glint in the dirt. Tap them as you dig past.</li></ol><div class="tiers">'+T.map(t=>'<div style="--c:'+t.c+'"><span>'+t.n.toUpperCase()+'</span><span>'+'+'+DIG[T.indexOf(t)]+'M</span></div>').join('')+'</div><small>Rarity comes from a built-in answer list, not live players.</small><button class="pbtn px" id="mOk">GOT IT</button>';
  $('modal').classList.remove('hide');$('mOk').focus();$('mOk').onclick=()=>$('modal').classList.add('hide')}
 function eggsList(){
  $('eggList').innerHTML='<li class="panel px" style="justify-content:center"><b>EGGS &amp; RELICS · '+found.size+' OF '+E.length+'</b></li>'+E.map(e=>found.has(e.id)
