@@ -27,14 +27,15 @@ Each question looks like this:
 
 ```js
 {q:'Name a place in the novel.',a:[
-  [0,'Geneva','geneva'],
-  [4,'The Orkney Islands','orkney|orkneys|orkney islands'],
-  [5,'Evian','evian']]},
+  [0,'Geneva','geneva','Chapter 1'],
+  [4,'The Orkney Islands','orkney|orkneys|orkney islands','Chapter 19'],
+  [5,'Evian','evian','Chapter 23']]},
 ```
 
-- The first number is the tier: `0` Surface (most common) up to `5` Unearthed (rarest). Use `-1` for a **movie myth**, something people think is in the book but is only in the movies (like Igor). It shows "MOVIE MYTH!" and digs 0 m.
+- The first number is the tier: `0` Surface (most common) up to `5` Unearthed (rarest).
 - Next comes the name that shows on screen.
-- Last come all the ways someone might type it, separated by `|`. Typos and short forms are handled automatically.
+- Then come all the ways someone might type it, separated by `|`. Typos and short forms are handled automatically.
+- The last part is the evidence, like `Chapter 12`. It shows on the Evidence page and the end screen.
 
 There are 16 questions, and every game uses all 16 in a random order.
 
