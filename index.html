@@ -787,14 +787,14 @@ function popEgg(){
  const next=()=>{clearTimeout(toastT);el.classList.add('out');setTimeout(popEgg,300)};
  $('tClose').onclick=next;toastT=setTimeout(next,ms)}
 function how(){
- $('mcard').innerHTML='<h3>HOW TO PLAY</h3><ol><li>You get 16 prompts about Mary Shelley’s <i>Frankenstein</i> (1818).</li><li>You have 25 seconds to type an answer. Wrong ones don’t count, so keep trying.</li><li>Your answer sinks into the ground. Obvious answers barely move. Rare ones dig way deeper.</li><li>Quotes from the novel are buried at every layer, two are hidden on the surface, and relics glint in the dirt. Tap them as you dig past.</li></ol><div class="tiers">'+T.map(t=>'<div style="--c:'+t.c+'"><span>'+t.n.toUpperCase()+'</span><span>'+'+'+DIG[T.indexOf(t)]+'M</span></div>').join('')+'</div><small>Rarity comes from a built-in answer list, not live players.</small><button class="pbtn px" id="mOk">GOT IT</button>';
+ $('mcard').innerHTML='<h3>HOW TO PLAY</h3><ol><li>You get 16 prompts about Mary Shelley’s <i>Frankenstein</i> (1818).</li><li>You have 25 seconds to type an answer. Wrong ones don’t count, so keep trying.</li><li>Your answer sinks into the ground. Obvious answers barely move. Rare ones dig way deeper.</li><li>Land <b>10 or more</b> Fossil or Unearthed answers to unlock the secret ending.</li><li>Quotes from the novel are buried at every layer, two are hidden on the surface, and relics glint in the dirt. Tap them as you dig past.</li></ol><div class="tiers">'+T.map(t=>'<div style="--c:'+t.c+'"><span>'+t.n.toUpperCase()+'</span><span>'+'+'+DIG[T.indexOf(t)]+'M</span></div>').join('')+'</div><small>Rarity comes from a built-in answer list, not live players.</small><button class="pbtn px" id="mOk">GOT IT</button>';
  $('modal').classList.remove('hide');$('mOk').focus();$('mOk').onclick=()=>$('modal').classList.add('hide')}
 function eggsList(){
  $('eggList').innerHTML='<li class="panel px" style="justify-content:center"><b>EGGS &amp; RELICS · '+found.size+' OF '+E.length+'</b></li>'+E.map(e=>found.has(e.id)
   ?'<li class="panel px">'+ic(e,3)+'<div><b>'+e.t.toUpperCase()+'</b>'+(e.q?'<q>'+e.q+'</q>':'<small style="color:var(--ink)">'+e.d+'</small><br>')+'<small>'+e.s+'</small></div></li>'
   :'<li class="panel px lock">'+(e.rel?icon('page'):icon(e.i))+'<div><b>STILL BURIED</b><small>'+(e.rel?'A relic near '+fm(e.rel)+'. Tap it as you dig past.':e.hid?'Hidden somewhere on the surface…':'Dig past '+fm(e.at)+' · '+layerAt(e.at).n)+'</small></div></li>').join('')}
 function end(){
- if(depth>=MAX&&!endingShown){endingShown=true;ending(end);return}endingShown=false;
+ if(results.filter(r=>r>=4).length>=10&&!endingShown){endingShown=true;ending(end);return}endingShown=false;
  mode='end';if(depth>best)best=depth;save();ui('endUI');$('endUI').scrollTop=0;
  $('eD').textContent=fm(depth);$('eS').textContent=score;
  $('eLayer').textContent='You reached the '+layerAt(depth).n.toLowerCase()+'.';
