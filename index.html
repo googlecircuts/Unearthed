@@ -204,7 +204,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
     <button class="pbtn px" id="startBtn">▼ START DIGGING ▼</button>
     <div class="mpRow"><button class="pbtn cy px" id="hostBtn">HOST A ROOM</button><button class="pbtn cy px" id="joinBtn">JOIN A ROOM</button></div>
     <p class="credit">Created by David &amp; Israel · Built with HTML &amp; JavaScript · Hosted on GitHub and Firebase</p>
-    <div class="small"><span class="lbl" id="bestLbl">BEST · 0m</span><span style="display:flex;gap:8px"><button class="pbtn sm px" id="evBtn">EVIDENCE</button><button class="pbtn sm px" id="howBtn">HOW TO PLAY</button></span></div>
+    <div class="small"><span class="lbl" id="bestLbl">BEST · 0m</span><button class="pbtn sm px" id="howBtn">HOW TO PLAY</button></div>
   </div>
 </div>
 
@@ -304,7 +304,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 .tiers div{display:flex;justify-content:space-between;font:700 11px Silkscreen,monospace;letter-spacing:.1em;color:var(--c);border-bottom:1px dashed rgba(255,255,255,.12);padding:4px 0}
 </style>
 <div id="hostUI" class="ov hide"><div id="hostPanel" class="panel px"></div></div>
-<div id="evUI" class="hide"><div class="evIn"><div class="evHead"><h2>EVIDENCE</h2><button class="pbtn sm px" id="evX">CLOSE</button></div><p class="evNote">Every accepted answer, rarest first, with where it comes from in Mary Shelley’s <i>Frankenstein</i>. Chapter numbers follow the standard 1831 edition. “Walton’s letters” are the letters that open and close the novel.</p><div id="evList"></div></div></div>
+<div id="evUI" class="hide"><div class="evIn"><div class="evHead"><h2>ANSWER KEY</h2><button class="pbtn sm px" id="evX">CLOSE</button></div><p class="evNote">Every accepted answer, rarest first, with where it comes from in Mary Shelley’s <i>Frankenstein</i>. Chapter numbers follow the standard 1831 edition. “Walton’s letters” are the letters that open and close the novel.</p><div id="evList"></div></div></div>
 <div id="endUI" class="ov hide"><main>
   <div class="endCard panel px">
     <span class="lbl">DIG COMPLETE</span>
@@ -555,10 +555,11 @@ function verdict(m,pts,myth){
  $('verdict').innerHTML='<b>'+(m?VERD[m.t]:'NO DIG')+'</b><span class="px">'+(m?'+'+DIG[m.t]+'M · '+layerAt(depth).n.toUpperCase():'THE SOIL STAYS STILL')+'</span>'}
 function presenter(){
  const jumps=L.slice(1).map(l=>'<button class="pbtn cy px" data-j="'+l.d+'">'+l.n.toUpperCase()+' · '+fm(l.d)+'</button>').join('');
- $('mcard').innerHTML='<h3>PRESENTER MODE</h3><small style="margin:0 0 6px">Jump anywhere, fill in a rare answer, or play the ending.</small><div class="prs">'+jumps+'<button class="pbtn px" data-a="fill">FILL RAREST ANSWER</button><button class="pbtn px" data-a="end" style="border-color:var(--spark)">SECRET ENDING</button></div><button class="pbtn sm px" id="mOk" style="width:100%">CLOSE</button>';
+ $('mcard').innerHTML='<h3>PRESENTER MODE</h3><small style="margin:0 0 6px">Jump anywhere, fill in a rare answer, or play the ending.</small><div class="prs">'+jumps+'<button class="pbtn px" data-a="fill">FILL RAREST ANSWER</button><button class="pbtn px" data-a="end" style="border-color:var(--spark)">SECRET ENDING</button><button class="pbtn cy px" data-a="ev" style="grid-column:1/-1">ANSWER KEY &amp; EVIDENCE</button></div><button class="pbtn sm px" id="mOk" style="width:100%">CLOSE</button>';
  $('modal').classList.remove('hide');$('mOk').onclick=()=>$('modal').classList.add('hide');
  $('mcard').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{$('modal').classList.add('hide');jump(+b.dataset.j)});
  $('mcard').querySelector('[data-a="fill"]').onclick=()=>{$('modal').classList.add('hide');if(mode!=='play'||locked)return;const pr=P[order[qi]],top=[...pr.a].sort((a,b)=>b[0]-a[0])[0];$('ans').value=top[2].split('|')[0];$('ans').focus()};
+ $('mcard').querySelector('[data-a="ev"]').onclick=()=>{$('modal').classList.add('hide');evidence()};
  $('mcard').querySelector('[data-a="end"]').onclick=()=>{$('modal').classList.add('hide');ending(()=>{})}}
 function jump(d){
  if(mode!=='play'){start();setTimeout(()=>jump(d),3400);return}
@@ -807,7 +808,7 @@ function end(){
  if(MP&&MP.role==='player')mpRank()}
 
 $('startBtn').onclick=start;
-$('evBtn').onclick=evidence;$('evX').onclick=()=>$('evUI').classList.add('hide');
+$('evX').onclick=()=>$('evUI').classList.add('hide');
 $('hostBtn').onclick=hostRoom;$('joinBtn').onclick=joinRoom;
 $('sndBtn').onclick=()=>{muted=!muted;$('sndBtn').textContent=muted?'MUTE':'SND';if(!muted)ac()};
 $('dVal').parentElement.addEventListener('click',secretTap);document.querySelector('.brand h1').style.pointerEvents='auto';document.querySelector('.brand h1').addEventListener('click',secretTap);
