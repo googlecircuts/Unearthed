@@ -159,6 +159,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 .evQ li i{width:10px;height:10px;background:var(--c)}
 .evQ li small{color:var(--cyan);font-size:12px;text-align:right}
 .evQ li em{grid-column:2/-1;font-style:normal;font:400 10px Silkscreen,monospace;letter-spacing:.1em;color:var(--c);margin-top:-4px}
+.credit{margin:0;font-size:11px;line-height:1.5;color:#9aa3b8;text-align:center;text-shadow:0 1px 3px #000}
 #lamp{position:absolute;left:50%;width:28px;margin:-44px 0 0 -14px;transition:top 2s cubic-bezier(.45,0,.25,1);filter:drop-shadow(0 0 10px rgba(255,179,71,.8));animation:sway 2.4s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(6deg)}}
 .tag{position:absolute;left:50%;transform:translateX(-50%) rotate(-7deg);font:700 19px "Space Mono",monospace;text-transform:uppercase;white-space:nowrap;padding:10px 18px;background:#141c38;border:3px solid var(--c);color:var(--ink);box-shadow:0 0 22px -6px var(--c);transition:top 2s cubic-bezier(.45,0,.25,1);z-index:2}
@@ -202,6 +203,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
     <button class="panel px eggBox" id="eggBtn"><span class="tagline">FRANKENSTEIN · 1818</span><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v10H3zM9 21v-6h6v6"/></svg><b>EGGS &amp; RELICS</b><i id="eggCount">0 of 9 found</i></button>
     <button class="pbtn px" id="startBtn">▼ START DIGGING ▼</button>
     <div class="mpRow"><button class="pbtn cy px" id="hostBtn">HOST A ROOM</button><button class="pbtn cy px" id="joinBtn">JOIN A ROOM</button></div>
+    <p class="credit">Created by David &amp; Israel · Built with HTML &amp; JavaScript · Hosted on GitHub and Firebase</p>
     <div class="small"><span class="lbl" id="bestLbl">BEST · 0m</span><span style="display:flex;gap:8px"><button class="pbtn sm px" id="evBtn">EVIDENCE</button><button class="pbtn sm px" id="howBtn">HOW TO PLAY</button></span></div>
   </div>
 </div>
@@ -313,6 +315,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
   </div>
   <ul class="rc" id="receipts"></ul>
   <ul class="eggs" id="eggList"></ul>
+  <p class="credit" style="margin-top:18px">Created by David &amp; Israel · Built with HTML &amp; JavaScript · Hosted on GitHub and Firebase</p>
 </main></div>
 <div id="flash"></div>
 <svg id="bigbolt" viewBox="0 0 24 60"><g fill="#f2ffe8"><rect x="12" y="0" width="3" height="10"/><rect x="9" y="10" width="3" height="10"/><rect x="12" y="20" width="6" height="3"/><rect x="14" y="23" width="3" height="12"/><rect x="10" y="35" width="4" height="3"/><rect x="8" y="38" width="3" height="12"/><rect x="5" y="50" width="3" height="10"/></g><g fill="#9dff5c" opacity=".6"><rect x="15" y="0" width="1" height="10"/><rect x="12" y="10" width="1" height="10"/><rect x="17" y="23" width="1" height="12"/><rect x="11" y="38" width="1" height="12"/></g></svg>
